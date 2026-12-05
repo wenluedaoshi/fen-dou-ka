@@ -1038,7 +1038,7 @@
           monthIndex: monthIndex,
           isLeap: isLeap,
           day: day,
-          fullLabel: monthName + dayName,
+          fullLabel: day === 1 ? monthName : monthName + dayName,
           shortLabel: day === 1 ? monthName : dayName,
           yearGanzhi: yearGanzhi,
           monthGanzhi: monthGanzhi,
