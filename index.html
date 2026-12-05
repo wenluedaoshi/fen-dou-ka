@@ -46,6 +46,8 @@
         --gold: #a97e2f;
         --green: #059669;
         --saved: #047857;
+        --fahui-bg: #d9c69c;
+        --fahui-dim: #5c5340;
       }
       @media (prefers-color-scheme: dark) {
         :root {
@@ -57,6 +59,8 @@
           --accent: #e0655a;
           --gold: #c9a24d;
           --saved: #34d399;
+          --fahui-bg: #4a3d26;
+          --fahui-dim: #d8cbb0;
         }
       }
 
@@ -180,6 +184,10 @@
       @media (hover: hover) { .cell:hover { border-color: var(--accent); } }
       .cell.filled { border-color: var(--border); background: var(--surface); }
       .cell.today { border: 2px solid var(--accent); background: var(--surface); }
+      .cell.fahui { background: var(--fahui-bg); border-color: color-mix(in srgb, var(--fahui-bg) 55%, var(--dim)); }
+      .cell.fahui.today { background: var(--fahui-bg); }
+      .cell.fahui .dnum { color: var(--text); }
+      .cell.fahui .lunar { color: var(--fahui-dim); }
       .cell .dnum { font-size: 1rem; font-weight: 600; line-height: 1; color: var(--dim); }
       .cell.filled .dnum, .cell.today .dnum { color: var(--text); }
       .cell .lunar { margin-top: 0.125rem; font-size: 0.625rem; line-height: 1; color: var(--dim); }
@@ -193,11 +201,7 @@
         align-items: center; justify-content: center; border-radius: 0.25rem;
         background: var(--accent-ink); color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 1;
       }
-      .fa {
-        margin-top: 0.125rem; display: inline-flex; width: 1rem; height: 1rem; flex-shrink: 0;
-        align-items: center; justify-content: center; border-radius: 0.25rem;
-        background: var(--green); color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 1;
-      }
+      .cell.fahui:active, .cell.fahui.filled:active, .cell.fahui.today:active { background: color-mix(in srgb, var(--accent) 14%, var(--fahui-bg)); border-color: var(--accent); }
       .cell .items-line { margin-top: 0.125rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.625rem; line-height: 1.25; color: var(--dim); }
       .cal-foot { margin-top: 1rem; font-size: 0.875rem; color: var(--dim); }
       .cal-legend { margin-top: 0.25rem; font-size: 0.75rem; color: var(--dim); }
@@ -209,6 +213,10 @@
         border: 1px solid var(--border); background: var(--surface); border-radius: 0.5rem; padding: 0.625rem 0.75rem;
       }
       .dayrow.today { border: 2px solid var(--accent); }
+      .dayrow.fahui { background: var(--fahui-bg); border-color: color-mix(in srgb, var(--fahui-bg) 55%, var(--dim)); }
+      .dayrow.fahui.today { background: var(--fahui-bg); }
+      .dayrow.fahui .d1 span, .dayrow.fahui .d2 { color: var(--fahui-dim); }
+      .dayrow.fahui:active { background: color-mix(in srgb, var(--accent) 10%, var(--fahui-bg)); border-color: var(--accent); }
       .dayrow:active { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
       @media (hover: hover) { .dayrow:hover { border-color: var(--accent); } }
       .dayrow .d1 { width: 3.5rem; flex-shrink: 0; }
@@ -646,8 +654,8 @@
           calHint: "點任何一天，就能登錄或修改那天的記錄",
           filled: "已填", hasBday: "有仙佛聖誕", hasFahui: "有法會", badgeSit: "有煉心靜坐", badgeChant: "有持誦兩誥",
           calFootFilled: "已填", huang: "皇誥", bao: "寶誥", unitBen: "本", unitSheng: "聲", total: "合計",
-          legend: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 紅「壽」字：仙佛聖誕 · 綠「法」字：法會",
-          legendNoBday: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 綠「法」字：法會",
+          legend: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 紅「壽」字：仙佛聖誕 · 深色底：法會",
+          legendNoBday: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 深色底：法會",
           legendDayTotal: " · 金字：當日誥數合計",
           notFilled: "尚未填寫", onlyCounts: "（僅誥數／備註）",
           reportAria: "月報表", yearLabel: "年份", monthLabel: "月份", reportYear: "報表年份", reportMonth: "報表月份",
@@ -728,8 +736,8 @@
           calHint: "点任何一天，就能登录或修改那天的记录",
           filled: "已填", hasBday: "有仙佛圣诞", hasFahui: "有法会", badgeSit: "有炼心静坐", badgeChant: "有持诵两诰",
           calFootFilled: "已填", huang: "皇诰", bao: "宝诰", unitBen: "本", unitSheng: "声", total: "合计",
-          legend: "绿点：有炼心静坐 · 金点：有持诵两诰 · 红「寿」字：仙佛圣诞 · 绿「法」字：法会",
-          legendNoBday: "绿点：有炼心静坐 · 金点：有持诵两诰 · 绿「法」字：法会",
+          legend: "绿点：有炼心静坐 · 金点：有持诵两诰 · 红「寿」字：仙佛圣诞 · 深色底：法会",
+          legendNoBday: "绿点：有炼心静坐 · 金点：有持诵两诰 · 深色底：法会",
           legendDayTotal: " · 金字：当日诰数合计",
           notFilled: "尚未填写", onlyCounts: "（仅诰数／备注）",
           reportAria: "月报表", yearLabel: "年份", monthLabel: "月份", reportYear: "报表年份", reportMonth: "报表月份",
@@ -810,8 +818,8 @@
           calHint: "Tap any day to log or edit that day's record",
           filled: "logged", hasBday: "Deity birthday", hasFahui: "Dharma assembly", badgeSit: "Has sitting meditation", badgeChant: "Has chanting",
           calFootFilled: "logged", huang: "Imperial Gao", bao: "Precious Gao", unitBen: "vol.", unitSheng: "recitations", total: "Total",
-          legend: "Green dot: sitting meditation · Gold dot: chanting · Red marker: deity birthday · Green 法 marker: dharma assembly",
-          legendNoBday: "Green dot: sitting meditation · Gold dot: chanting · Green 法 marker: dharma assembly",
+          legend: "Green dot: sitting meditation · Gold dot: chanting · Red marker: deity birthday · Darker background: dharma assembly",
+          legendNoBday: "Green dot: sitting meditation · Gold dot: chanting · Darker background: dharma assembly",
           legendDayTotal: " · Gold number: day's chanting total",
           notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
           reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
@@ -1194,7 +1202,8 @@
       }
 
       /* 法會 falls on lunar days 1, 2, 3, 15, 16 and 17 of every
-         lunar month; the green 法 badge shows in all languages. */
+         lunar month; those days are marked with a darker background
+         on their day button (no badge), in all languages. */
       var FAHUI_LUNAR_DAYS = [1, 2, 3, 15, 16, 17];
       function isFahuiDay(lunarDay) {
         return FAHUI_LUNAR_DAYS.indexOf(lunarDay) >= 0;
@@ -1755,14 +1764,13 @@
           var isToday = iso === todayIso;
           var hasBirthday = isZh() && birthdayMatchFor(y, m, day) !== null;
           var hasFahui = isFahuiDay(lunar.day);
-          var cls = "cell" + (e ? " filled" : "") + (isToday ? " today" : "");
+          var cls = "cell" + (e ? " filled" : "") + (isToday ? " today" : "") + (hasFahui ? " fahui" : "");
           var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "") + (hasFahui ? (curLang === "en" ? ", " : "，") + t("hasFahui") : "");
           h += '<button type="button" class="' + cls + '" data-act="pick" data-date="' + iso + '" aria-label="' + esc(aria) + '">';
           h += '<span class="dnum">' + day + "</span>";
           h += '<span class="lunar">' + esc(lunar.shortLabel) + "</span>";
           h += entryBadgesHtml(e, baoUnit);
           if (hasBirthday) h += '<span class="shou" aria-label="' + esc(t("hasBday")) + '">壽</span>';
-          if (hasFahui) h += '<span class="fa" aria-label="' + esc(t("hasFahui")) + '">法</span>';
           h += "</button>";
         });
         h += "</div>";
@@ -1792,11 +1800,10 @@
             summaryHtml = esc(t("notFilled"));
           }
           var wdLabel = curLang === "en" ? wdName(new Date(y, m - 1, day).getDay()) : "星期" + wdName(new Date(y, m - 1, day).getDay());
-          h += '<button type="button" class="dayrow' + (isToday ? " today" : "") + '" data-act="pick" data-date="' + iso + '" aria-label="' + esc(aria) + '">';
+          h += '<button type="button" class="dayrow' + (isToday ? " today" : "") + (hasFahui ? " fahui" : "") + '" data-act="pick" data-date="' + iso + '" aria-label="' + esc(aria) + '">';
           h += '<span class="d1"><b>' + m + "/" + day + "</b><span>" + esc(wdLabel) + "</span></span>";
           h += '<span class="d2">農曆' + esc(lunar.fullLabel) + "</span>";
           if (hasBirthday) h += '<span class="shou" aria-label="' + esc(t("hasBday")) + '">壽</span>';
-          if (hasFahui) h += '<span class="fa" aria-label="' + esc(t("hasFahui")) + '">法</span>';
           h += '<span class="d3">' + summaryHtml + "</span>";
           h += entryBadgesHtml(e, baoUnit);
           h += "</button>";
