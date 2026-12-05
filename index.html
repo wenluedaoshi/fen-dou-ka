@@ -959,14 +959,16 @@
       var MONTH_NAMES = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "臘月"];
 
       // Some WebView/ICU builds return raw month codes like "M10" (or
-      // "閏M6") instead of 十月. Map those back to the proper name.
+      // "閏M6") instead of 十月, and leap months as "M05bis" (the "bis"
+      // suffix marks the second occurrence = the leap month). Map those
+      // back to the proper name.
       function normalizeMonthName(raw) {
         var isLeap = raw.indexOf("閏") === 0;
         var base = isLeap ? raw.slice(1) : raw;
-        var match = /^M(\d{1,2})$/i.exec(base) || /^(\d{1,2})月?$/.exec(base);
+        var match = /^M(\d{1,2})(bis)?$/i.exec(base) || /^(\d{1,2})月?$/.exec(base);
         if (match) {
           var name = MONTH_NAMES[Number(match[1]) - 1];
-          if (name) return (isLeap ? "閏" : "") + name;
+          if (name) return ((isLeap || match[2]) ? "閏" : "") + name;
         }
         return raw;
       }
