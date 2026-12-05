@@ -193,6 +193,11 @@
         align-items: center; justify-content: center; border-radius: 0.25rem;
         background: var(--accent-ink); color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 1;
       }
+      .fa {
+        margin-top: 0.125rem; display: inline-flex; width: 1rem; height: 1rem; flex-shrink: 0;
+        align-items: center; justify-content: center; border-radius: 0.25rem;
+        background: var(--green); color: #fff; font-size: 0.625rem; font-weight: 700; line-height: 1;
+      }
       .cell .items-line { margin-top: 0.125rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.625rem; line-height: 1.25; color: var(--dim); }
       .cal-foot { margin-top: 1rem; font-size: 0.875rem; color: var(--dim); }
       .cal-legend { margin-top: 0.25rem; font-size: 0.75rem; color: var(--dim); }
@@ -639,10 +644,10 @@
           calAria: "登錄檢視", viewMode: "檢視模式", calMonth: "月曆", calDay: "逐日",
           prevMonth: "上個月", nextMonth: "下個月", thisMonth: "本月",
           calHint: "點任何一天，就能登錄或修改那天的記錄",
-          filled: "已填", hasBday: "有仙佛聖誕", badgeSit: "有煉心靜坐", badgeChant: "有持誦兩誥",
+          filled: "已填", hasBday: "有仙佛聖誕", hasFahui: "有法會", badgeSit: "有煉心靜坐", badgeChant: "有持誦兩誥",
           calFootFilled: "已填", huang: "皇誥", bao: "寶誥", unitBen: "本", unitSheng: "聲", total: "合計",
-          legend: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 紅「壽」字：仙佛聖誕",
-          legendNoBday: "綠點：有煉心靜坐 · 金點：有持誦兩誥",
+          legend: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 紅「壽」字：仙佛聖誕 · 綠「法」字：法會",
+          legendNoBday: "綠點：有煉心靜坐 · 金點：有持誦兩誥 · 綠「法」字：法會",
           legendDayTotal: " · 金字：當日誥數合計",
           notFilled: "尚未填寫", onlyCounts: "（僅誥數／備註）",
           reportAria: "月報表", yearLabel: "年份", monthLabel: "月份", reportYear: "報表年份", reportMonth: "報表月份",
@@ -721,10 +726,10 @@
           calAria: "登录检视", viewMode: "检视模式", calMonth: "月历", calDay: "逐日",
           prevMonth: "上个月", nextMonth: "下个月", thisMonth: "本月",
           calHint: "点任何一天，就能登录或修改那天的记录",
-          filled: "已填", hasBday: "有仙佛圣诞", badgeSit: "有炼心静坐", badgeChant: "有持诵两诰",
+          filled: "已填", hasBday: "有仙佛圣诞", hasFahui: "有法会", badgeSit: "有炼心静坐", badgeChant: "有持诵两诰",
           calFootFilled: "已填", huang: "皇诰", bao: "宝诰", unitBen: "本", unitSheng: "声", total: "合计",
-          legend: "绿点：有炼心静坐 · 金点：有持诵两诰 · 红「寿」字：仙佛圣诞",
-          legendNoBday: "绿点：有炼心静坐 · 金点：有持诵两诰",
+          legend: "绿点：有炼心静坐 · 金点：有持诵两诰 · 红「寿」字：仙佛圣诞 · 绿「法」字：法会",
+          legendNoBday: "绿点：有炼心静坐 · 金点：有持诵两诰 · 绿「法」字：法会",
           legendDayTotal: " · 金字：当日诰数合计",
           notFilled: "尚未填写", onlyCounts: "（仅诰数／备注）",
           reportAria: "月报表", yearLabel: "年份", monthLabel: "月份", reportYear: "报表年份", reportMonth: "报表月份",
@@ -803,10 +808,10 @@
           calAria: "Log view", viewMode: "View mode", calMonth: "Calendar", calDay: "By Day",
           prevMonth: "Previous month", nextMonth: "Next month", thisMonth: "This Month",
           calHint: "Tap any day to log or edit that day's record",
-          filled: "logged", hasBday: "Deity birthday", badgeSit: "Has sitting meditation", badgeChant: "Has chanting",
+          filled: "logged", hasBday: "Deity birthday", hasFahui: "Dharma assembly", badgeSit: "Has sitting meditation", badgeChant: "Has chanting",
           calFootFilled: "logged", huang: "Imperial Gao", bao: "Precious Gao", unitBen: "vol.", unitSheng: "recitations", total: "Total",
-          legend: "Green dot: sitting meditation · Gold dot: chanting · Red marker: deity birthday",
-          legendNoBday: "Green dot: sitting meditation · Gold dot: chanting",
+          legend: "Green dot: sitting meditation · Gold dot: chanting · Red marker: deity birthday · Green 法 marker: dharma assembly",
+          legendNoBday: "Green dot: sitting meditation · Gold dot: chanting · Green 法 marker: dharma assembly",
           legendDayTotal: " · Gold number: day's chanting total",
           notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
           reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
@@ -1186,6 +1191,13 @@
         }
         if (!merged || merged.occasions.length === 0) return null;
         return { occasions: merged.occasions, festival: merged.festival, observedEarly: observedEarly };
+      }
+
+      /* 法會 falls on lunar days 1, 2, 3, 15, 16 and 17 of every
+         lunar month; the green 法 badge shows in all languages. */
+      var FAHUI_LUNAR_DAYS = [1, 2, 3, 15, 16, 17];
+      function isFahuiDay(lunarDay) {
+        return FAHUI_LUNAR_DAYS.indexOf(lunarDay) >= 0;
       }
 
       /** Birthday match for a Gregorian date, with the panel's rules. */
@@ -1742,13 +1754,15 @@
           var lunar = lunarInfo(y, m, day);
           var isToday = iso === todayIso;
           var hasBirthday = isZh() && birthdayMatchFor(y, m, day) !== null;
+          var hasFahui = isFahuiDay(lunar.day);
           var cls = "cell" + (e ? " filled" : "") + (isToday ? " today" : "");
-          var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "");
+          var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "") + (hasFahui ? (curLang === "en" ? ", " : "，") + t("hasFahui") : "");
           h += '<button type="button" class="' + cls + '" data-act="pick" data-date="' + iso + '" aria-label="' + esc(aria) + '">';
           h += '<span class="dnum">' + day + "</span>";
           h += '<span class="lunar">' + esc(lunar.shortLabel) + "</span>";
           h += entryBadgesHtml(e, baoUnit);
           if (hasBirthday) h += '<span class="shou" aria-label="' + esc(t("hasBday")) + '">壽</span>';
+          if (hasFahui) h += '<span class="fa" aria-label="' + esc(t("hasFahui")) + '">法</span>';
           h += "</button>";
         });
         h += "</div>";
@@ -1764,7 +1778,8 @@
           var lunar = lunarInfo(y, m, day);
           var isToday = iso === todayIso;
           var hasBirthday = isZh() && birthdayMatchFor(y, m, day) !== null;
-          var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "");
+          var hasFahui = isFahuiDay(lunar.day);
+          var aria = fmtMD(m, day) + (e ? (curLang === "en" ? ", " : "，") + t("filled") : "") + (hasBirthday ? (curLang === "en" ? ", " : "，") + t("hasBday") : "") + (hasFahui ? (curLang === "en" ? ", " : "，") + t("hasFahui") : "");
           var summaryHtml;
           if (e) {
             var tot = entryTotal(e, baoUnit);
@@ -1781,6 +1796,7 @@
           h += '<span class="d1"><b>' + m + "/" + day + "</b><span>" + esc(wdLabel) + "</span></span>";
           h += '<span class="d2">農曆' + esc(lunar.fullLabel) + "</span>";
           if (hasBirthday) h += '<span class="shou" aria-label="' + esc(t("hasBday")) + '">壽</span>';
+          if (hasFahui) h += '<span class="fa" aria-label="' + esc(t("hasFahui")) + '">法</span>';
           h += '<span class="d3">' + summaryHtml + "</span>";
           h += entryBadgesHtml(e, baoUnit);
           h += "</button>";
