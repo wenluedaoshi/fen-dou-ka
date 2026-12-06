@@ -135,6 +135,37 @@
       .streak b { font-size: 1.125rem; color: var(--accent); }
       .hero-summary { margin: 0.75rem 0 0; font-size: 0.875rem; }
 
+      /* ---- language dropdown (top of the calendar view) ---- */
+      .lang-row { position: relative; margin-top: 0.75rem; }
+      .lang-btn {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        width: 100%; min-height: 3.5rem; padding: 0.625rem 1rem;
+        background: var(--surface); border: 1px solid #7a1f1f; border-radius: 0.5rem;
+        font-size: 1.125rem; font-weight: 700; color: var(--text); text-align: left;
+      }
+      .lang-btn .lang-globe { color: #7a1f1f; font-size: 1.25rem; line-height: 1; }
+      .lang-btn .lang-chev { color: #7a1f1f; font-size: 1rem; line-height: 1; }
+      .lang-menu {
+        position: absolute; left: 0; right: 0; top: calc(100% + 0.375rem); z-index: 40;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); overflow: hidden;
+      }
+      .lang-opt {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        width: 100%; min-height: 3.5rem; padding: 0.625rem 1rem;
+        font-size: 1.125rem; color: var(--text); text-align: left;
+      }
+      .lang-opt + .lang-opt { border-top: 1px solid var(--border); }
+      .lang-opt:active { background: color-mix(in srgb, #7a1f1f 10%, transparent); }
+      .lang-opt[aria-selected="true"] { font-weight: 700; color: #7a1f1f; background: color-mix(in srgb, #7a1f1f 8%, transparent); }
+      .lang-opt .lang-check { color: #7a1f1f; font-weight: 700; }
+      @media (prefers-color-scheme: dark) {
+        .lang-btn { border-color: #e0655a; }
+        .lang-btn .lang-globe, .lang-btn .lang-chev { color: #e0655a; }
+        .lang-opt[aria-selected="true"] { color: #e0655a; background: color-mix(in srgb, #e0655a 12%, transparent); }
+        .lang-opt .lang-check { color: #e0655a; }
+      }
+
       /* ---- buttons ---- */
       .btn-accent { background: var(--accent-ink); color: #fff; border-radius: 0.5rem; padding: 0.75rem 1.25rem; font-size: 1rem; font-weight: 700; }
       .btn-accent-sm { border: 1px solid var(--accent); color: var(--accent); border-radius: 0.5rem; padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 700; }
@@ -959,9 +990,7 @@
       var MONTH_NAMES = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "臘月"];
 
       // Some WebView/ICU builds return raw month codes like "M10" (or
-      // "閏M6") instead of 十月, and leap months as "M05bis" (the "bis"
-      // suffix marks the second occurrence = the leap month). Map those
-      // back to the proper name.
+      // "閏M6") instead of 十月. Map those back to the proper name.
       function normalizeMonthName(raw) {
         var isLeap = raw.indexOf("閏") === 0;
         var base = isLeap ? raw.slice(1) : raw;
@@ -1733,6 +1762,7 @@
         pdfNote: "",
         pdfError: false,
         profileSaved: false,
+        langOpen: false,
         settingsError: null,
         confirmSlot: null,
         confirmReflRemove: null,
@@ -1963,16 +1993,7 @@
         /* 使用手冊 — opens guide.html in the same folder */
         h += '<div class="card"><a href="guide.html" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;text-decoration:none;color:inherit"><span><span class="font-display" style="display:block;font-size:1.125rem;font-weight:700">' + esc(t("guideTitle")) + '</span><span style="display:block;margin-top:0.25rem;font-size:0.875rem;color:var(--dim);line-height:1.5">' + esc(t("guideSub")) + '</span></span><span aria-hidden="true" style="flex-shrink:0;font-size:1.5rem;line-height:1;color:var(--accent);font-weight:700">›</span></a></div>';
 
-        /* 語言 — language selector */
-        h += '<div class="card"><h2 class="font-display">' + esc(t("langTitle")) + '</h2>' +
-          '<div class="field" style="margin-top:0.75rem"><select id="lang-select" aria-label="' + esc(t("langTitle")) + '" style="width:100%;border:1px solid var(--border);background:var(--bg);border-radius:0.5rem;padding:0.5rem 0.75rem;font-size:1rem;color:var(--text)">' +
-          '<option value="zh-Hant"' + (curLang === "zh-Hant" ? " selected" : "") + '>繁體中文</option>' +
-          '<option value="zh-Hans"' + (curLang === "zh-Hans" ? " selected" : "") + '>简体中文</option>' +
-          '<option value="en"' + (curLang === "en" ? " selected" : "") + '>English</option>' +
-          '</select></div>' +
-          '<p class="hint">' + esc(t("langHint")) + '</p></div>';
-
-        /* 字體大小 — first setting card after language */
+        /* 字體大小 */
         h += '<div class="card"><h2 class="font-display">' + esc(t("fontTitle")) + '</h2>' +
           '<div class="font-row">' +
           '<button type="button" class="font-btn" data-act="font-dec" aria-label="' + esc(t("fontSmaller")) + '"' + (level <= 0 ? " disabled" : "") + ">−</button>" +
@@ -2461,6 +2482,26 @@
         document.documentElement.style.setProperty("--font-scale", String(FONT_LEVELS[level].pct / 100));
       }
 
+      var LANG_NAMES = { "zh-Hant": "繁體中文", "zh-Hans": "简体中文", "en": "English" };
+      function langDropdownHtml() {
+        var h = '<div class="lang-row">';
+        h += '<button type="button" class="lang-btn" data-act="lang-toggle" aria-haspopup="listbox" aria-expanded="' + (ui.langOpen ? "true" : "false") + '" aria-label="' + esc(t("langTitle")) + '">' +
+          '<span><span class="lang-globe" aria-hidden="true">🌐</span> ' + esc(LANG_NAMES[curLang]) + '</span>' +
+          '<span class="lang-chev" aria-hidden="true">▾</span></button>';
+        if (ui.langOpen) {
+          h += '<div class="lang-menu" role="listbox" aria-label="' + esc(t("langTitle")) + '">';
+          LANGS.forEach(function (lg) {
+            h += '<button type="button" class="lang-opt" role="option" data-act="lang-set" data-lang="' + lg + '" aria-selected="' + (lg === curLang ? "true" : "false") + '">' +
+              "<span>" + esc(LANG_NAMES[lg]) + "</span>" +
+              (lg === curLang ? '<span class="lang-check" aria-hidden="true">✓</span>' : "") +
+              "</button>";
+          });
+          h += "</div>";
+        }
+        h += "</div>";
+        return h;
+      }
+
       function render() {
         applyFontScale();
         document.documentElement.lang = curLang === "en" ? "en" : curLang;
@@ -2483,6 +2524,7 @@
         var showBanner = tt.d >= 1 && tt.d <= 5;
 
         var h = '<div class="wrap screen-only">';
+        if (ui.view === "calendar") h += langDropdownHtml();
         if (showBanner) {
           h += '<div class="banner" role="note">' + esc(t("bannerReport")) +
             '<button type="button" data-act="goto-report">' + esc(t("bannerReportBtn")) + '</button></div>';
@@ -2540,11 +2582,6 @@
 
 
       function wireMain() {
-        var langSel = el("lang-select");
-        if (langSel) langSel.addEventListener("change", function () {
-          setLang(langSel.value);
-          render();
-        });
         var yr = el("report-year"), rm = el("report-month");
         if (yr) yr.addEventListener("change", function () {
           var v = Number(yr.value);
@@ -2726,11 +2763,28 @@
           return;
         }
 
+        /* An open language menu closes on any tap outside its row;
+           a tap on another control still goes through to it (the
+           re-render it triggers picks up langOpen = false). */
+        if (ui.langOpen && !t.closest(".lang-row")) {
+          ui.langOpen = false;
+          if (!t.closest("[data-act]")) { render(); return; }
+        }
+
         var elx = t.closest("[data-act]");
         if (!elx) return;
         var a = elx.getAttribute("data-act");
         var t2 = todayLocal();
         switch (a) {
+          case "lang-toggle":
+            ui.langOpen = !ui.langOpen;
+            render();
+            break;
+          case "lang-set":
+            setLang(elx.getAttribute("data-lang"));
+            ui.langOpen = false;
+            render();
+            break;
           case "tab":
             ui.view = elx.getAttribute("data-view");
             ui.profileSaved = false;
