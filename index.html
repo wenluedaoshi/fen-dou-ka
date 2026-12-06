@@ -82,8 +82,15 @@
 
       .wrap { margin: 0 auto; width: 100%; max-width: 48rem; padding: 0 1rem 2.5rem; }
 
-      /* ---- deep red top edge ---- */
-      .top-edge { height: 0.75rem; background: #7a1f1f; }
+      /* ---- deep red sticky header bar (holds the language picker) ---- */
+      .app-header {
+        position: sticky; top: 0; z-index: 30;
+        height: 3.5rem; background: #7a1f1f;
+      }
+      .app-header-inner {
+        margin: 0 auto; width: 100%; max-width: 48rem; height: 100%;
+        padding: 0 1rem; display: flex; align-items: center; justify-content: flex-end;
+      }
 
       /* ---- banner ---- */
       .banner {
@@ -139,9 +146,9 @@
         font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
       }
       html[lang="en"] .hero h1 { font-size: 1.375rem; letter-spacing: 0; }
-      /* The title is centred and the language picker is pinned to the
-         right edge of the same row; on phone widths the title steps
-         down so its centred text never reaches the picker. */
+      /* The title sits on its own full-width row (the language picker
+         lives in the red header bar above it), centred, on one line;
+         on phone widths it steps down so the longest titles still fit. */
       @media (max-width: 480px) {
         html[lang="en"] .hero h1 { font-size: 1.0625rem; }
       }
@@ -157,9 +164,10 @@
       .streak b { font-size: 1.125rem; color: var(--accent); }
       .hero-summary { margin: 0.75rem 0 0; font-size: 0.875rem; }
 
-      /* ---- language dropdown (compact pill pinned to the right edge
-         of the header row, so it never pushes the centred title) ---- */
-      .lang-row { position: absolute; right: 0; top: 50%; transform: translateY(-50%); margin: 0; }
+      /* ---- language dropdown (compact pill on the right side of the
+         red header bar; its light pill face stays clearly visible and
+         tappable against the deep red) ---- */
+      .lang-row { position: relative; margin: 0; }
       .lang-btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
         height: 2.5rem; min-height: 2.5rem; padding: 0 0.75rem;
@@ -561,7 +569,6 @@
     </style>
   </head>
   <body>
-    <div class="top-edge screen-only" aria-hidden="true"></div>
     <div id="inapp-banner" class="inapp-banner screen-only" role="alert" hidden>
       <div class="inapp-inner">
         <div class="inapp-main">
@@ -2545,8 +2552,13 @@
         var app = document.getElementById("app");
         var printRoot = document.getElementById("print-root");
 
+        /* Sticky deep-red header bar: the language picker lives here,
+           on its own row above the title, so the two can never overlap
+           at any 字體大小 setting. */
+        var headerBar = '<div class="app-header screen-only"><div class="app-header-inner">' + langDropdownHtml() + "</div></div>";
+
         if (ui.printPreview) {
-          app.innerHTML = '<div style="min-height:100vh">' + printPreviewHtml() + "</div>";
+          app.innerHTML = headerBar + '<div style="min-height:100vh">' + printPreviewHtml() + "</div>";
           printRoot.innerHTML = "";
           window.scrollTo(0, 0);
           return;
@@ -2558,7 +2570,7 @@
         var streak = currentStreak(tt.iso);
         var showBanner = tt.d >= 1 && tt.d <= 5;
 
-        var h = '<div class="wrap screen-only">';
+        var h = headerBar + '<div class="wrap screen-only">';
         if (showBanner) {
           h += '<div class="banner" role="note">' + esc(t("bannerReport")) +
             '<button type="button" data-act="goto-report">' + esc(t("bannerReportBtn")) + '</button></div>';
@@ -2567,11 +2579,12 @@
           h += '<div class="banner" role="alert">' + esc(t("storageWarn")) + '</div>';
         }
 
-        /* Today hero — title on one line, language pill beside it;
-           the old top date line is removed (that date, lunar date and
-           ganzhi are all shown in the calendar / day panel). */
+        /* Today hero — the title gets its own full-width row below
+           the red header bar, centred on one line; the old top date
+           line is removed (that date, lunar date and ganzhi are all
+           shown in the calendar / day panel). */
         h += '<header class="hero">';
-        h += '<div class="hero-top"><h1>' + esc(t("appTitle")) + '</h1>' + langDropdownHtml() + "</div>";
+        h += '<div class="hero-top"><h1>' + esc(t("appTitle")) + "</h1></div>";
         if (streak > 0) {
           if (curLang === "en") h += '<p class="streak">' + esc(t("streak")) + ' <b>' + streak + "</b> " + esc(t("daysUnit")) + "</p>";
           else h += '<p class="streak">' + esc(t("streak")) + ' <b>' + streak + "</b> 天</p>";
