@@ -15,17 +15,17 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-    <meta name="apple-mobile-web-app-title" content="電子奮鬥卡" />
+    <meta name="apple-mobile-web-app-title" content="手機奮鬥卡" />
     <link rel="manifest" href="manifest.json" />
     <link rel="apple-touch-icon" href="icon-192.png" />
     <link rel="icon" href="icon-192.png" />
     <meta name="description" content="每日記錄誦誥、靜坐、反省等奮鬥功課，月底彙整月報表。" />
-    <meta property="og:title" content="電子奮鬥卡" />
+    <meta property="og:title" content="手機奮鬥卡" />
     <meta property="og:description" content="每日記錄誦誥、靜坐、反省等奮鬥功課，月底彙整月報表。" />
     <meta property="og:image" content="https://zc31014645.github.io/fen-dou-ka/icon-192.png" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://zc31014645.github.io/fen-dou-ka/" />
-    <title>電子奮鬥卡</title>
+    <title>手機奮鬥卡</title>
     <style>
       /* 字體大小 support is structural: every size in the app is in rem,
          and the root font size is the single knob they all hang off —
@@ -127,41 +127,53 @@
       .inapp-status:empty { min-height: 0; margin-top: 0; }
 
       /* ---- hero ---- */
-      .hero { margin-top: 1.25rem; }
-      .hero-date { font-size: 0.875rem; color: var(--dim); margin: 0; }
+      .hero { margin-top: 1rem; }
+      .hero-top { display: flex; flex-wrap: nowrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
       .hero-row { margin-top: 0.25rem; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
-      .hero h1 { font-size: 2.25rem; line-height: 2.5rem; font-weight: 900; margin: 0; }
-      .streak { font-size: 0.875rem; color: var(--dim); margin: 0; }
+      .hero h1 {
+        font-size: 1.875rem; line-height: 1.2; font-weight: 800; margin: 0;
+        white-space: nowrap; flex-shrink: 1; min-width: 0; letter-spacing: 0.02em;
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+      }
+      html[lang="en"] .hero h1 { font-size: 1.375rem; letter-spacing: 0; }
+      @media (max-width: 380px) {
+        .hero h1 { font-size: 1.625rem; }
+        html[lang="en"] .hero h1 { font-size: 1.1875rem; }
+      }
+      .streak { font-size: 0.875rem; color: var(--dim); margin: 0.375rem 0 0; }
       .streak b { font-size: 1.125rem; color: var(--accent); }
       .hero-summary { margin: 0.75rem 0 0; font-size: 0.875rem; }
 
-      /* ---- language dropdown (top of the calendar view) ---- */
-      .lang-row { position: relative; margin-top: 0.75rem; }
+      /* ---- language dropdown (compact pill next to the title) ---- */
+      .lang-row { position: relative; flex-shrink: 0; margin: 0; }
       .lang-btn {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-        width: 100%; min-height: 3.5rem; padding: 0.625rem 1rem;
-        background: var(--surface); border: 1px solid #7a1f1f; border-radius: 0.5rem;
-        font-size: 1.125rem; font-weight: 700; color: var(--text); text-align: left;
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem;
+        height: 2.5rem; min-height: 2.5rem; padding: 0 0.75rem;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 9999px;
+        font-size: 0.9375rem; font-weight: 700; color: var(--text); text-align: center;
+        white-space: nowrap; line-height: 1;
       }
-      .lang-btn .lang-globe { color: #7a1f1f; font-size: 1.25rem; line-height: 1; }
-      .lang-btn .lang-chev { color: #7a1f1f; font-size: 1rem; line-height: 1; }
+      .lang-btn .lang-globe { color: #b3352b; display: inline-flex; align-items: center; flex-shrink: 0; line-height: 1; }
+      .lang-btn .lang-globe svg { width: 1.125rem; height: 1.125rem; display: block; }
+      .lang-btn .lang-label { white-space: nowrap; }
+      .lang-btn .lang-chev { color: var(--dim); font-size: 0.75rem; line-height: 1; flex-shrink: 0; }
       .lang-menu {
-        position: absolute; left: 0; right: 0; top: calc(100% + 0.375rem); z-index: 40;
-        background: var(--surface); border: 1px solid var(--border); border-radius: 0.5rem;
+        position: absolute; right: 0; left: auto; top: calc(100% + 0.375rem); z-index: 40;
+        min-width: 9.5rem; width: max-content;
+        background: var(--surface); border: 1px solid var(--border); border-radius: 0.75rem;
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); overflow: hidden;
       }
       .lang-opt {
-        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-        width: 100%; min-height: 3.5rem; padding: 0.625rem 1rem;
-        font-size: 1.125rem; color: var(--text); text-align: left;
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        width: 100%; min-height: 3.25rem; padding: 0.625rem 1rem;
+        font-size: 1rem; color: var(--text); text-align: left; white-space: nowrap;
       }
       .lang-opt + .lang-opt { border-top: 1px solid var(--border); }
-      .lang-opt:active { background: color-mix(in srgb, #7a1f1f 10%, transparent); }
-      .lang-opt[aria-selected="true"] { font-weight: 700; color: #7a1f1f; background: color-mix(in srgb, #7a1f1f 8%, transparent); }
-      .lang-opt .lang-check { color: #7a1f1f; font-weight: 700; }
+      .lang-opt:active { background: color-mix(in srgb, #b3352b 10%, transparent); }
+      .lang-opt[aria-selected="true"] { font-weight: 700; color: #b3352b; background: color-mix(in srgb, #b3352b 8%, transparent); }
+      .lang-opt .lang-check { color: #b3352b; font-weight: 700; }
       @media (prefers-color-scheme: dark) {
-        .lang-btn { border-color: #e0655a; }
-        .lang-btn .lang-globe, .lang-btn .lang-chev { color: #e0655a; }
+        .lang-btn .lang-globe { color: #b3352b; }
         .lang-opt[aria-selected="true"] { color: #e0655a; background: color-mix(in srgb, #e0655a 12%, transparent); }
         .lang-opt .lang-check { color: #e0655a; }
       }
@@ -195,8 +207,10 @@
       .seg { display: flex; overflow: hidden; border: 1px solid var(--border); border-radius: 0.5rem; }
       .seg button { padding: 0.5rem 1rem; font-size: 0.875rem; font-weight: 600; min-height: 2.25rem; }
       .seg button[aria-pressed="true"] { background: var(--accent-ink); color: #fff; }
-      .cal-title { font-size: 1.125rem; font-weight: 700; margin: 0; }
-      .cal-navrow { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 100%; }
+      .cal-title { font-size: 1.125rem; font-weight: 700; margin: 0; white-space: nowrap; }
+      .cal-title-wrap { min-width: 0; flex-shrink: 0; }
+      .cal-ganzhi { margin: 0.125rem 0 0; font-size: 0.8125rem; line-height: 1.3; color: var(--dim); white-space: nowrap; }
+      .cal-navrow { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; flex: 1 1 100%; }
       .cal-nav { margin-left: auto; display: flex; gap: 0.375rem; }
       .cal-nav button { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; min-height: 2.25rem; }
       .cal-hint { margin: 0.75rem 0 0; font-size: 0.875rem; color: var(--dim); line-height: 1.5; }
@@ -672,7 +686,7 @@
 
       var STR = {
         "zh-Hant": {
-          appTitle: "電子奮鬥卡",
+          appTitle: "手機奮鬥卡",
           tabCalendar: "登錄", tabReport: "月報表", tabSettings: "設定", mainNav: "主要檢視",
           bannerReport: "本月 1 至 5 日是呈報期：請核對上個月奮鬥卡，列印呈品牌所屬教院，並匯出一份備份留底。",
           bannerReportBtn: "查看上月報表",
@@ -754,7 +768,7 @@
           settingsAria: "設定",
         },
         "zh-Hans": {
-          appTitle: "电子奋斗卡",
+          appTitle: "手机奋斗卡",
           tabCalendar: "登录", tabReport: "月报表", tabSettings: "设定", mainNav: "主要检视",
           bannerReport: "本月 1 至 5 日是呈报期：请核对上个月奋斗卡，列印呈品牌所属教院，并汇出一份备份留底。",
           bannerReportBtn: "查看上月报表",
@@ -836,9 +850,9 @@
           settingsAria: "设定",
         },
         "en": {
-          appTitle: "Striving Card",
+          appTitle: "Mobile Striving Card",
           tabCalendar: "Log", tabReport: "Monthly Report", tabSettings: "Settings", mainNav: "Main views",
-          bannerReport: "Days 1–5 are the reporting period: please check last month's Striving Card, print and submit it to your temple, and export a backup to keep.",
+          bannerReport: "Days 1–5 are the reporting period: please check last month's Mobile Striving Card, print and submit it to your temple, and export a backup to keep.",
           bannerReportBtn: "View last month's report",
           storageWarn: "This device cannot save data (browser storage is unavailable). Anything you enter now will not be kept after you close the app. Please open it in a normal browser window, or export a backup to keep.",
           streak: "Logging streak", daysUnit: "days",
@@ -854,14 +868,14 @@
           legendDayTotal: " · Gold number: day's chanting total",
           notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
           reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
-          monthOpt: "", printBtn: "Print / Save Striving Card",
+          monthOpt: "", printBtn: "Print / Save Mobile Striving Card",
           statFilledDays: "Days logged", statHuang: "Imperial Gao total", statBao: "Precious Gao total", statTotal: "Chanting total",
           tallyClassics: "Classics chanted (month total)", classicUnit: "vol.",
           sittingLineA: "Sitting meditation: month total", sittingLineB: "minutes · days with meditation", sittingLineC: "",
           tallyItems: "Days completed per Striving Item",
-          reportNote: "Below is a preview of the paper card. Use “Print / Save Striving Card” above to open the print page, then share a PDF or print from your browser (A4 landscape).",
-          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Striving Card · Print version",
-          ppDesc: "“Share PDF” creates this month's Striving Card as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the card below will print. (Printing directly inside an app may not respond.)",
+          reportNote: "Below is a preview of the paper card. Use “Print / Save Mobile Striving Card” above to open the print page, then share a PDF or print from your browser (A4 landscape).",
+          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Mobile Striving Card · Print version",
+          ppDesc: "“Share PDF” creates this month's Mobile Striving Card as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the card below will print. (Printing directly inside an app may not respond.)",
           ppShare: "Share PDF", ppBusy: "Creating PDF…", ppPrint: "Print this page in the browser",
           ppNoteA: "The system share menu cannot be opened here, so the PDF file “", ppNoteB: "” was downloaded instead. Open it in your Downloads folder (or Files app) and tap “Share” to send it.",
           ppError: "The PDF could not be created. Please use “Print this page in the browser” instead, or try again.",
@@ -914,7 +928,7 @@
           bdayEarly: "This month has no 30th day, so the 30th day's birthdays are observed today (the 29th).",
           done: "Done",
           errReflLong: "Please keep the reflection item name within 100 characters", errReflBlank: "The reflection item name cannot be blank",
-          errImport: "Import failed: not a valid Striving Card backup file", errRestore: "Restore failed",
+          errImport: "Import failed: not a valid Mobile Striving Card backup file", errRestore: "Restore failed",
           settingsAria: "Settings",
         },
       };
@@ -1859,7 +1873,10 @@
           '<button type="button" data-act="calmode" data-mode="month" aria-pressed="' + (ui.calMode === "month") + '">' + esc(t("calMonth")) + '</button>' +
           '<button type="button" data-act="calmode" data-mode="day" aria-pressed="' + (ui.calMode === "day") + '">' + esc(t("calDay")) + '</button></div>';
         h += '<div class="cal-navrow">';
-        h += '<p class="cal-title font-display">' + esc(fmtYM(y, m)) + "</p>";
+        var calLunar = lunarInfo(y, m, 1);
+        var ganzhiLine = calLunar.yearGanzhi ? calLunar.yearGanzhi + "年" + (calLunar.monthGanzhi ? " " + calLunar.monthGanzhi + "月" : "") : "";
+        h += '<div class="cal-title-wrap"><p class="cal-title font-display">' + esc(fmtYM(y, m)) + "</p>" +
+          (ganzhiLine ? '<p class="cal-ganzhi">' + esc(ganzhiLine) + "</p>" : "") + "</div>";
         h += '<div class="cal-nav">' +
           '<button type="button" data-act="shift" data-delta="-1" aria-label="' + esc(t("prevMonth")) + '">←</button>' +
           '<button type="button" data-act="thismonth" aria-label="' + esc(t("thisMonth")) + '">' + esc(t("thisMonth")) + '</button>' +
@@ -2483,16 +2500,19 @@
       }
 
       var LANG_NAMES = { "zh-Hant": "繁體中文", "zh-Hans": "简体中文", "en": "English" };
+      var LANG_SHORT = { "zh-Hant": "繁中", "zh-Hans": "简中", "en": "Eng" };
+      var GLOBE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.5 2.6 3.9 5.7 3.9 9S14.5 18.4 12 21c-2.5-2.6-3.9-5.7-3.9-9S9.5 5.6 12 3z"/></svg>';
       function langDropdownHtml() {
         var h = '<div class="lang-row">';
-        h += '<button type="button" class="lang-btn" data-act="lang-toggle" aria-haspopup="listbox" aria-expanded="' + (ui.langOpen ? "true" : "false") + '" aria-label="' + esc(t("langTitle")) + '">' +
-          '<span><span class="lang-globe" aria-hidden="true">🌐</span> ' + esc(LANG_NAMES[curLang]) + '</span>' +
+        h += '<button type="button" class="lang-btn" data-act="lang-toggle" aria-haspopup="listbox" aria-expanded="' + (ui.langOpen ? "true" : "false") + '" aria-label="' + esc(t("langTitle")) + ': ' + esc(LANG_NAMES[curLang]) + '">' +
+          '<span class="lang-globe" aria-hidden="true">' + GLOBE_SVG + '</span>' +
+          '<span class="lang-label">' + esc(LANG_SHORT[curLang]) + '</span>' +
           '<span class="lang-chev" aria-hidden="true">▾</span></button>';
         if (ui.langOpen) {
           h += '<div class="lang-menu" role="listbox" aria-label="' + esc(t("langTitle")) + '">';
           LANGS.forEach(function (lg) {
-            h += '<button type="button" class="lang-opt" role="option" data-act="lang-set" data-lang="' + lg + '" aria-selected="' + (lg === curLang ? "true" : "false") + '">' +
-              "<span>" + esc(LANG_NAMES[lg]) + "</span>" +
+            h += '<button type="button" class="lang-opt" role="option" data-act="lang-set" data-lang="' + lg + '" aria-selected="' + (lg === curLang ? "true" : "false") + '" aria-label="' + esc(LANG_NAMES[lg]) + '">' +
+              "<span>" + esc(LANG_SHORT[lg]) + "</span>" +
               (lg === curLang ? '<span class="lang-check" aria-hidden="true">✓</span>' : "") +
               "</button>";
           });
@@ -2524,7 +2544,6 @@
         var showBanner = tt.d >= 1 && tt.d <= 5;
 
         var h = '<div class="wrap screen-only">';
-        if (ui.view === "calendar") h += langDropdownHtml();
         if (showBanner) {
           h += '<div class="banner" role="note">' + esc(t("bannerReport")) +
             '<button type="button" data-act="goto-report">' + esc(t("bannerReportBtn")) + '</button></div>';
@@ -2533,23 +2552,15 @@
           h += '<div class="banner" role="alert">' + esc(t("storageWarn")) + '</div>';
         }
 
-        /* Today hero */
+        /* Today hero — title on one line, language pill beside it;
+           the old top date line is removed (that date, lunar date and
+           ganzhi are all shown in the calendar / day panel). */
         h += '<header class="hero">';
-        var heroDate;
-        if (curLang === "en") {
-          heroDate = wdName(new Date(tt.y, tt.m - 1, tt.d).getDay()) + ", " + fmtMD(tt.m, tt.d) + ", " + tt.y;
-        } else {
-          heroDate = tt.y + "年" + tt.m + "月" + tt.d + "日 星期" + wdName(new Date(tt.y, tt.m - 1, tt.d).getDay());
-        }
-        h += '<p class="hero-date">' + esc(heroDate) +
-          " · 農曆" + esc(tl.fullLabel) +
-          (tl.yearGanzhi ? " · " + tl.yearGanzhi + "年" + (tl.monthGanzhi ? " " + tl.monthGanzhi + "月" : "") : "") + "</p>";
-        h += '<div class="hero-row"><h1 class="font-display">' + esc(t("appTitle")) + '</h1>';
+        h += '<div class="hero-top"><h1>' + esc(t("appTitle")) + '</h1>' + langDropdownHtml() + "</div>";
         if (streak > 0) {
-          if (curLang === "en") h += '<p class="streak">' + esc(t("streak")) + ' <b class="font-display">' + streak + "</b> " + esc(t("daysUnit")) + "</p>";
-          else h += '<p class="streak">' + esc(t("streak")) + ' <b class="font-display">' + streak + "</b> 天</p>";
+          if (curLang === "en") h += '<p class="streak">' + esc(t("streak")) + ' <b>' + streak + "</b> " + esc(t("daysUnit")) + "</p>";
+          else h += '<p class="streak">' + esc(t("streak")) + ' <b>' + streak + "</b> 天</p>";
         }
-        h += "</div>";
         if (todayEntry) {
           var names = todayEntry.items.length > 0
             ? todayEntry.items.map(function (n) {
