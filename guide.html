@@ -272,6 +272,20 @@
         border: 1px solid var(--line);
         margin-top: 0.3rem;
       }
+      .notice {
+        background: var(--red-soft);
+        border: 2px solid var(--red);
+        border-radius: 0.5rem;
+        padding: 0.85rem 1.05rem;
+        margin: 0.2rem 0 1rem;
+      }
+      .notice p { margin: 0; }
+      .notice strong { color: var(--red-deep); }
+      .notice-top {
+        text-align: left;
+        margin: 1.1rem auto 0;
+        max-width: 36rem;
+      }
       .tip {
         background: var(--warn-bg);
         border: 1px solid var(--warn-line);
@@ -349,6 +363,9 @@
         <span class="seal" data-i18n="seal">使用手冊</span>
         <h1 data-i18n="h1">行動奮鬥卡</h1>
         <p data-i18n="subtitle">每天記錄奮鬥功課的工具：開啟、安裝、每日登錄、月報表與資料備份，一次說清楚。</p>
+        <div class="notice notice-top">
+          <p data-i18n="s1Note"><strong>請先注意：</strong>這不是天帝教官方出的工具，只是一次試用邀請。已經在使用官方電子奮鬥卡、或正準備要用的同奮，不建議使用這個 App。這個 App 是給還在用紙本奮鬥卡、或覺得填卡很麻煩的同奮試用的。</p>
+        </div>
         <a class="open-app" data-i18n="openApp" href="https://wenluedaoshi.github.io/fen-dou-ka/">開啟行動奮鬥卡</a>
         <div class="lang-switch" role="group" aria-label="語言 / Language">
           <button type="button" data-lang="zh-Hant" aria-pressed="true">繁體中文</button>
@@ -520,6 +537,7 @@
           toc6: "資料保存重要提醒",
           toc7: "在 LINE / Facebook 內開啟的提醒",
           s1Title: "這是什麼",
+          s1Note: "<strong>請先注意：</strong>這不是天帝教官方出的工具，只是一次試用邀請。已經在使用官方電子奮鬥卡、或正準備要用的同奮，不建議使用這個 App。這個 App 是給還在用紙本奮鬥卡、或覺得填卡很麻煩的同奮試用的。",
           s1P1: "行動奮鬥卡是天帝教奮鬥卡的數位版，用來記錄每天的奮鬥功課：",
           s1L1: "<strong>奮鬥項目</strong>的完成情形",
           s1L2: "<strong>誦誥</strong>：皇誥、寶誥的次數",
@@ -611,6 +629,7 @@
           toc6: "数据保存重要提醒",
           toc7: "在 LINE / Facebook 内开启的提醒",
           s1Title: "这是什么",
+          s1Note: "<strong>请先注意：</strong>这不是天帝教官方出的工具，只是一次试用邀请。已经在使用官方电子奋斗卡、或正准备要用的同奋，不建议使用这个 App。这个 App 是给还在用纸本奋斗卡、或觉得填卡很麻烦的同奋试用的。",
           s1P1: "行动奋斗卡是天帝教奋斗卡的数字版，用来记录每天的奋斗功课：",
           s1L1: "<strong>奋斗项目</strong>的完成情形",
           s1L2: "<strong>诵诰</strong>：皇诰、宝诰的次数",
@@ -702,6 +721,7 @@
           toc6: "Important: how your data is stored",
           toc7: "Opening the link inside LINE / Facebook",
           s1Title: "What is this?",
+          s1Note: "<strong>Please note:</strong> This is not an official Tiandi Teachings tool — it is a trial invitation only. If you already use the official electronic striving card, or plan to use it, this app is not recommended for you. It is for fellow practitioners who still use the paper card, or find filling it in troublesome.",
           s1P1: "The Mobile Striving Card is the digital version of the Tiandi Jiao striving card, for recording your daily practice:",
           s1L1: "<strong>Striving items</strong> — which ones you completed",
           s1L2: "<strong>Chanting</strong> — your counts of the Imperial Chant (皇誥) and the Precious Chant (寶誥)",
