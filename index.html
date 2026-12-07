@@ -811,7 +811,7 @@
           panelAriaSuffix: "日記錄登錄", close: "關閉",
           itemsLegend: "奮鬥項目", itemsSub: "點選今日落實的項次",
           itemAria: "第", noteLabel: "簡要事蹟／備註（12 項以外的善行或心得）", noteAria: "簡要事蹟備註",
-          hbLegend: "皇寶誥", huangLabel: "皇誥數（聲）", huangJingLabel: "皇誥數-靜", baoLabelBen: "寶誥數（本）",
+          hbLegend: "皇寶誥", huangLabel: "皇誥數（聲）", baoLabelBen: "寶誥數（本）",
           notEntered: "未填", addWord: "加", clear: "清空", clearSuffix: "清空", minusOne: "減1", plusOne: "加1",
           classicsLegend: "經典（本）",
           classicDec: "減少一本", classicInc: "增加一本", classicCount: "本數",
@@ -891,7 +891,7 @@
           panelAriaSuffix: "日记录登录", close: "关闭",
           itemsLegend: "奋斗项目", itemsSub: "点选今日落实的项次",
           itemAria: "第", noteLabel: "简要事迹／备注（12 项以外的善行或心得）", noteAria: "简要事迹备注",
-          hbLegend: "皇宝诰", huangLabel: "皇诰数（声）", huangJingLabel: "皇诰数-静", baoLabelBen: "宝诰数（本）",
+          hbLegend: "皇宝诰", huangLabel: "皇诰数（声）", baoLabelBen: "宝诰数（本）",
           notEntered: "未填", addWord: "加", clear: "清空", clearSuffix: "清空", minusOne: "减1", plusOne: "加1",
           classicsLegend: "经典（本）",
           classicDec: "减少一本", classicInc: "增加一本", classicCount: "本数",
@@ -971,7 +971,7 @@
           panelAriaSuffix: " log entry", close: "Close",
           itemsLegend: "Striving Items", itemsSub: "Tap the items you completed today",
           itemAria: "Item", noteLabel: "Brief Deeds / Notes (good deeds or reflections beyond the 12 items)", noteAria: "Brief deeds / notes",
-          hbLegend: "Chanting", huangLabel: "Imperial Gao (recitations)", huangJingLabel: "Imperial Gao (silent)", baoLabelBen: "Precious Gao (volumes)",
+          hbLegend: "Chanting", huangLabel: "Imperial Gao (recitations)", baoLabelBen: "Precious Gao (volumes)",
           notEntered: "Not entered", addWord: "add", clear: "Clear", clearSuffix: "clear", minusOne: "−1", plusOne: "+1",
           classicsLegend: "Classics (volumes)",
           classicDec: "one fewer volume", classicInc: "one more volume", classicCount: "volume count",
@@ -1380,7 +1380,6 @@
           date: String(e.date),
           items: items,
           huangCount: typeof e.huangCount === "number" && isFinite(e.huangCount) ? e.huangCount : null,
-          huangJingCount: typeof e.huangJingCount === "number" && isFinite(e.huangJingCount) ? e.huangJingCount : null,
           baoCount: typeof e.baoCount === "number" && isFinite(e.baoCount) ? e.baoCount : null,
           classics: normClassics(e.classics),
           sitting: normSitting(e.sitting),
@@ -1571,12 +1570,11 @@
           : "奮鬥卡-" + slot.label + "-" + bd + ".json";
       }
 
-      /* 寶誥 is always counted in 本： total ＝ 皇誥（聲）＋ 寶誥（本）× 1000 ＋ 皇誥數-靜. */
+      /* 寶誥 is always counted in 本： total ＝ 皇誥（聲）＋ 寶誥（本）× 1000. */
       function entryTotal(e) {
-        var j = e.huangJingCount;
-        if (e.huangCount === null && e.baoCount === null && (j === null || j === undefined)) return null;
+        if (e.huangCount === null && e.baoCount === null) return null;
         var a = e.huangCount || 0, b = e.baoCount || 0;
-        return a + b * 1000 + (j || 0);
+        return a + b * 1000;
       }
       function monthEntries(y, m) {
         var prefix = y + "-" + pad(m) + "-";
@@ -1637,8 +1635,7 @@
         var list = monthEntries(y, m);
         var sumA = list.reduce(function (s, e) { return s + (e.huangCount || 0); }, 0);
         var sumB = list.reduce(function (s, e) { return s + (e.baoCount || 0); }, 0);
-        var sumJ = list.reduce(function (s, e) { return s + (e.huangJingCount || 0); }, 0);
-        var total = sumA + sumB * 1000 + sumJ;
+        var total = sumA + sumB * 1000;
 
         var bandsHtml = "";
         bandDaysList().forEach(function (days, b) {
@@ -1663,9 +1660,7 @@
 
         var itemsHtml = ITEMS.map(function (it) { return "<p>" + it.n + ". " + esc(it.name) + "</p>"; }).join("");
         var notesHtml = CARD_INSTRUCTIONS.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("");
-        var totalNote = sumJ > 0
-          ? "（皇誥 " + fmtNum(sumA) + " 聲 ＋ 寶誥 " + fmtNum(sumB) + " 本 × 1000 ＋ 皇誥數-靜 " + fmtNum(sumJ) + " 聲）"
-          : "（皇誥 " + fmtNum(sumA) + " 聲 ＋ 寶誥 " + fmtNum(sumB) + " 本 × 1000 = " + fmtNum(sumB * 1000) + "）";
+        var totalNote = "（皇誥 " + fmtNum(sumA) + " 聲 ＋ 寶誥 " + fmtNum(sumB) + " 本 × 1000 = " + fmtNum(sumB * 1000) + "）";
 
         return '<div class="print-card"><div class="pc-flex">' +
           mottoHtml("勿以惡小而為之") +
@@ -1857,7 +1852,7 @@
         if (!e) return '<span class="badges"></span>';
         var h = '<span class="badges">';
         if (e.items.indexOf(4) >= 0) h += '<span class="dot green" aria-label="' + esc(t("badgeSit")) + '"></span>';
-        if (e.huangCount !== null || e.baoCount !== null || e.huangJingCount !== null) h += '<span class="dot gold" aria-label="' + esc(t("badgeChant")) + '"></span>';
+        if (e.huangCount !== null || e.baoCount !== null) h += '<span class="dot gold" aria-label="' + esc(t("badgeChant")) + '"></span>';
         return h + "</span>";
       }
 
@@ -1934,9 +1929,8 @@
         var list = monthEntries(y, m);
         var sumA = list.reduce(function (s, e) { return s + (e.huangCount || 0); }, 0);
         var sumB = list.reduce(function (s, e) { return s + (e.baoCount || 0); }, 0);
-        var sumJ = list.reduce(function (s, e) { return s + (e.huangJingCount || 0); }, 0);
-        var total = sumA + sumB * 1000 + sumJ;
-        var hasCounts = list.some(function (e) { return e.huangCount !== null || e.baoCount !== null || e.huangJingCount !== null; });
+        var total = sumA + sumB * 1000;
+        var hasCounts = list.some(function (e) { return e.huangCount !== null || e.baoCount !== null; });
 
         var h = '<section aria-label="' + esc(t("calAria")) + '">';
         h += '<div class="cal-tools">';
@@ -1963,7 +1957,7 @@
           h += '<p class="cal-foot">' + y + "年" + m + "月：" + t("calFootFilled") + " " + list.length + " 天";
         }
         if (hasCounts) {
-          h += " · " + t("huang") + " " + fmtNum(sumA) + " · " + t("bao") + " " + fmtNum(sumB) + " " + t("unitBen") + (sumJ > 0 ? " · " + t("huangJingLabel") + " " + fmtNum(sumJ) : "") + " · " + t("total") + " " + fmtNum(total);
+          h += " · " + t("huang") + " " + fmtNum(sumA) + " · " + t("bao") + " " + fmtNum(sumB) + " " + t("unitBen") + " · " + t("total") + " " + fmtNum(total);
         }
         h += "</p>";
         h += '<p class="cal-legend">' + esc(isZh() ? t("legend") : t("legendNoBday")) + (ui.calMode === "day" ? esc(t("legendDayTotal")) : "") + "</p>";
@@ -1976,8 +1970,7 @@
         var list = monthEntries(y, m);
         var sumA = list.reduce(function (s, e) { return s + (e.huangCount || 0); }, 0);
         var sumB = list.reduce(function (s, e) { return s + (e.baoCount || 0); }, 0);
-        var sumJ = list.reduce(function (s, e) { return s + (e.huangJingCount || 0); }, 0);
-        var total = sumA + sumB * 1000 + sumJ;
+        var total = sumA + sumB * 1000;
         var classicTotals = CLASSICS.map(function (_, i) {
           return list.reduce(function (s, e) { return s + (e.classics[i] || 0); }, 0);
         });
@@ -2317,13 +2310,9 @@
         h += '<div class="note-field"><label for="day-note">' + esc(t("noteLabel")) + '</label>' +
           '<textarea id="day-note" aria-label="' + esc(t("noteAria")) + '" rows="3">' + esc(ex ? ex.note : "") + "</textarea></div>";
 
-        /* 皇寶誥 — 皇誥數-靜 sits directly under 皇誥數（聲）.
-           A brand-new day defaults it to 1000; an already-saved day
-           keeps whatever it has (blank stays blank — never
-           backfilled). 寶誥 is the classic-style row below it. */
+        /* 皇寶誥 — 寶誥 is the classic-style row below 皇誥數（聲）. */
         h += '<fieldset><legend>' + esc(t("hbLegend")) + '</legend><div class="stepper">' +
           stepperHtml("count-huang", t("huangLabel"), ex && ex.huangCount !== null ? String(ex.huangCount) : "") +
-          stepperHtml("count-huangjing", t("huangJingLabel"), ex ? (ex.huangJingCount !== null ? String(ex.huangJingCount) : "") : "1000") +
           baoRowHtml() +
           "</div></fieldset>";
 
@@ -2511,9 +2500,9 @@
             schedulePanelAutosave();
           });
         });
-        /* Every other panel field auto-saves on change too: the two
-           誥數 inputs, the notes, and the reflection answers. */
-        ["count-huang", "count-huangjing"].forEach(function (id) {
+        /* Every other panel field auto-saves on change too: the
+           皇誥數 input, the notes, and the reflection answers. */
+        ["count-huang"].forEach(function (id) {
           var inp = el(id);
           if (inp) inp.addEventListener("input", function () { schedulePanelAutosave(); });
         });
@@ -2532,9 +2521,8 @@
          button shows the error. */
       function collectPanelData() {
         var h = parseCountInput(el("count-huang").value);
-        var hj = parseCountInput(el("count-huangjing").value);
         var b = panel.baoCount;
-        if (h === -1 || hj === -1) return { error: "errCount" };
+        if (h === -1) return { error: "errCount" };
         var sit = [];
         var sitBad = false;
         for (var i = 0; i < 4; i++) {
@@ -2555,7 +2543,7 @@
         var items = Array.from(panel.items).sort(function (a, c) { return a - c; });
         var classics = panel.classics.slice();
         var isEmpty =
-          items.length === 0 && h === null && hj === null && b === null &&
+          items.length === 0 && h === null && b === null &&
           classics.every(function (n) { return n === 0; }) &&
           sit.every(function (n) { return n === null; }) &&
           Object.keys(answers).length === 0 &&
@@ -2564,7 +2552,7 @@
           error: null,
           isEmpty: isEmpty,
           entry: {
-            date: panel.date, items: items, huangCount: h, huangJingCount: hj, baoCount: b,
+            date: panel.date, items: items, huangCount: h, baoCount: b,
             classics: classics, sitting: sit, reflectionAnswers: answers,
             reflectionNote: reflectionNote, note: note,
           },
