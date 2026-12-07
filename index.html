@@ -1644,7 +1644,6 @@
               inner += '<div class="pc-items ' + itemSizeClass(e.items.length) + '">' +
                 e.items.map(function (n) { return "<div>" + n + "</div>"; }).join("") + "</div>";
             }
-            if (e && e.note) inner += '<div class="pc-note">' + esc(e.note) + "</div>";
             return '<td class="pc-vv">' + inner + "</td>";
           }).join("");
           bandsHtml += "<tbody><tr>" + heads + "</tr><tr>" + label + vals + "</tr></tbody>";
