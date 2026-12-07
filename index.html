@@ -791,7 +791,7 @@
           profileTitle: "個人資料", fTemple: "所屬教院／教堂", fTemplePh: "例：鐳力阿", fName: "姓名", fDao: "道名",
           saveSettings: "儲存設定", saved: "已儲存",
           defItemsTitle: "預設奮鬥項目",
-          defItemsHint: "勾選的項目會在新的一天開啟登錄畫面時自動打勾；已經儲存過的日子不會改變。經典、靜坐的自動勾選規則照舊。變更會自動記住。",
+          defItemsHint: "勾選的項目會在新的一天開啟登錄畫面時自動打勾；已經儲存過的日子不會改變。經典、靜坐、皇寶誥的自動勾選規則照舊。變更會自動記住。",
           defItemAria: "預設第", itemWord: "項",
           reflTitle: "固定反省項目",
           reflHint: "在這裡新增、改名或刪除固定反省項目；每個項目會出現在每天登錄畫面的「察覺反省筆記」一節，附一個簡短作答欄。",
@@ -820,6 +820,7 @@
           sittingDec: "次靜坐減少5分鐘", sittingInc: "次靜坐增加5分鐘", sittingMinAria: "次靜坐分鐘",
           sittingTotal: "合計", sittingMinutes: "分鐘",
           sittingSub: "填入分鐘會自動勾選第 4 項「修持煉心靜坐」（可再手動取消）。",
+          gaoSub: "填入皇誥或寶誥數會自動勾選第 2 項「持誦兩誥救劫」（可再手動取消）。",
           reflLegend: "察覺反省筆記", enlarge: "放大", enlargeAria: "放大輸入：",
           todayRefl: "今日反省筆記",
           reflPanelHint: "固定反省項目可在「設定」頁新增，會出現在每天的這一節。",
@@ -871,7 +872,7 @@
           profileTitle: "个人资料", fTemple: "所属教院／教堂", fTemplePh: "例：镭力阿", fName: "姓名", fDao: "道名",
           saveSettings: "储存设定", saved: "已储存",
           defItemsTitle: "预设奋斗项目",
-          defItemsHint: "勾选的项目会在新的一天开启登录画面时自动打勾；已经储存过的日子不会改变。经典、静坐的自动勾选规则照旧。变更会自动记住。",
+          defItemsHint: "勾选的项目会在新的一天开启登录画面时自动打勾；已经储存过的日子不会改变。经典、静坐、皇宝诰的自动勾选规则照旧。变更会自动记住。",
           defItemAria: "预设第", itemWord: "项",
           reflTitle: "固定反省项目",
           reflHint: "在这里新增、改名或删除固定反省项目；每个项目会出现在每天登录画面的「察觉反省笔记」一节，附一个简短作答栏。",
@@ -900,6 +901,7 @@
           sittingDec: "次静坐减少5分钟", sittingInc: "次静坐增加5分钟", sittingMinAria: "次静坐分钟",
           sittingTotal: "合计", sittingMinutes: "分钟",
           sittingSub: "填入分钟会自动勾选第 4 项「修持炼心静坐」（可再手动取消）。",
+          gaoSub: "填入皇诰或宝诰数会自动勾选第 2 项「持诵两诰救劫」（可再手动取消）。",
           reflLegend: "察觉反省笔记", enlarge: "放大", enlargeAria: "放大输入：",
           todayRefl: "今日反省笔记",
           reflPanelHint: "固定反省项目可在「设定」页新增，会出现在每天的这一节。",
@@ -951,7 +953,7 @@
           profileTitle: "Profile", fTemple: "Temple / Church", fTemplePh: "e.g. Leili'a", fName: "Name", fDao: "Dao Name",
           saveSettings: "Save Settings", saved: "Saved",
           defItemsTitle: "Default Striving Items",
-          defItemsHint: "Checked items are ticked automatically when a new day's log panel is opened. Days already saved do not change. The auto-check rules for Classics and Sitting Meditation stay as before. Changes are remembered automatically.",
+          defItemsHint: "Checked items are ticked automatically when a new day's log panel is opened. Days already saved do not change. The auto-check rules for Classics, Sitting Meditation and the Two Gao stay as before. Changes are remembered automatically.",
           defItemAria: "Default item", itemWord: "",
           reflTitle: "Fixed Reflection Items",
           reflHint: "Add, rename or delete fixed reflection items here. Each item appears in the Reflection Notes section of every day's log panel, with a short answer field.",
@@ -980,6 +982,7 @@
           sittingDec: "session: 5 minutes less", sittingInc: "session: 5 minutes more", sittingMinAria: "session minutes",
           sittingTotal: "Total", sittingMinutes: "minutes",
           sittingSub: "Entering minutes automatically checks item 4, “Sitting Meditation for Cultivating the Mind” (you can uncheck it manually).",
+          gaoSub: "Entering an Imperial or Precious Gao count automatically checks item 2, “Chanting the Two Gao to Avert Calamity” (you can uncheck it manually).",
           reflLegend: "Reflection Notes", enlarge: "Enlarge", enlargeAria: "Enlarge input: ",
           todayRefl: "Today's Reflection Notes",
           reflPanelHint: "Fixed reflection items can be added on the Settings page; they appear in this section every day.",
@@ -2314,7 +2317,7 @@
         h += '<fieldset><legend>' + esc(t("hbLegend")) + '</legend><div class="stepper">' +
           stepperHtml("count-huang", t("huangLabel"), ex && ex.huangCount !== null ? String(ex.huangCount) : "") +
           baoRowHtml() +
-          "</div></fieldset>";
+          "</div><p class=\"sub\">" + esc(t("gaoSub")) + "</p></fieldset>";
 
         /* 經典 */
         h += '<fieldset><legend>' + esc(t("classicsLegend")) + '</legend><div class="classic-list">';
@@ -2504,7 +2507,13 @@
            皇誥數 input, the notes, and the reflection answers. */
         ["count-huang"].forEach(function (id) {
           var inp = el(id);
-          if (inp) inp.addEventListener("input", function () { schedulePanelAutosave(); });
+          if (inp) inp.addEventListener("input", function () {
+            /* Typing a 皇誥數 > 0 auto-checks item 2, like minutes
+               auto-check item 4 — only on user entry, never on load. */
+            var n2 = Number(String(inp.value).trim());
+            if (String(inp.value).trim() !== "" && isFinite(n2) && n2 > 0) autoCheckItem(2);
+            schedulePanelAutosave();
+          });
         });
         ["day-note", "reflection-note"].forEach(function (id) {
           var ta = el(id);
@@ -2892,6 +2901,9 @@
                 var inp = el(actEl.getAttribute("data-target"));
                 var cur = parseCountInput(inp.value);
                 inp.value = String((cur === null || cur === -1 ? 0 : cur) + Number(actEl.getAttribute("data-step")));
+                /* The stepper is only used by 皇誥數, and adding
+                   +1000/+2000 always leaves it > 0 — auto-check item 2. */
+                if (actEl.getAttribute("data-target") === "count-huang") autoCheckItem(2);
                 schedulePanelAutosave();
                 return;
               }
@@ -2950,7 +2962,7 @@
                 /* 寶誥 steps by 1, like a classic row; an unfilled
                    （未填） value stays unfilled on −, like the old
                    stepper. Updates just this row in place. */
-                if (act === "bao-inc") panel.baoCount = (panel.baoCount === null ? 0 : panel.baoCount) + 1;
+                if (act === "bao-inc") { panel.baoCount = (panel.baoCount === null ? 0 : panel.baoCount) + 1; autoCheckItem(2); }
                 if (act === "bao-dec" && panel.baoCount !== null) panel.baoCount = Math.max(0, panel.baoCount - 1);
                 if (act === "bao-clear") panel.baoCount = null;
                 var bval = el("count-bao");
