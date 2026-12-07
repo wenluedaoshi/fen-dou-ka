@@ -107,6 +107,27 @@
       }
       .banner button { font-weight: 700; color: var(--accent); text-decoration: underline; margin-left: 0.5rem; min-height: 2rem; }
 
+      /* ---- trial disclaimer notice (dismissible; 登錄 view only).
+         Warm amber/tan, clearly distinct from the deep-red in-app
+         browser warning banner above. ---- */
+      .notice-banner {
+        margin-top: 0.75rem; display: flex; align-items: flex-start; gap: 0.5rem;
+        border: 1px solid #d9a441; border-radius: 0.5rem;
+        background: #fdf3d3; color: #5c4a1f;
+        padding: 0.625rem 0.75rem; font-size: 0.9375rem; line-height: 1.6;
+      }
+      .notice-banner p { margin: 0; flex: 1; min-width: 0; }
+      .notice-close {
+        flex-shrink: 0; width: 2rem; height: 2rem; min-height: 2rem;
+        display: inline-flex; align-items: center; justify-content: center;
+        border: 1px solid #d9a441; border-radius: 9999px;
+        color: #5c4a1f; font-size: 1.125rem; line-height: 1; background: transparent;
+      }
+      @media (prefers-color-scheme: dark) {
+        .notice-banner { background: #3a3016; border-color: #8a6d2f; color: #f2e3b3; }
+        .notice-close { border-color: #8a6d2f; color: #f2e3b3; }
+      }
+
       /* ---- in-app (embedded) browser warning ---- */
       .inapp-banner {
         position: sticky; top: 0; z-index: 80;
@@ -670,6 +691,13 @@
          exactly as they are (Chinese / as entered).
          ================================================================ */
       var LANG_KEY = "xin-fendouka-html5-lang";
+      /* Trial-disclaimer notice on the 登錄 view: once the user taps ×,
+         the dismissal is remembered under this key (separate from the
+         app data and language keys) and the banner stays hidden. */
+      var NOTICE_KEY = "xin-fendouka-html5-notice-dismissed";
+      function noticeDismissed() {
+        try { return !!localStorage.getItem(NOTICE_KEY); } catch (err) { return false; }
+      }
       var LANGS = ["zh-Hant", "zh-Hans", "en"];
       var curLang = "zh-Hant";
       try {
@@ -719,6 +747,7 @@
           tabCalendar: "登錄", tabReport: "月報表", tabSettings: "設定", mainNav: "主要檢視",
           bannerReport: "本月 1 至 5 日是呈報期：請核對上個月奮鬥卡，列印呈品牌所屬教院，並匯出一份備份留底。",
           bannerReportBtn: "查看上月報表",
+          noticeText: "這不是天帝教官方出的工具，只是一次試用邀請。已經在使用官方電子奮鬥卡、或正準備要用的同奮，不建議使用這個 App。",
           storageWarn: "此裝置無法儲存資料（瀏覽器儲存空間不可用），本次開啟所填的內容在關閉後不會保留。請改用一般瀏覽模式開啟，或匯出備份留底。",
           streak: "連續填卡", daysUnit: "天",
           todayFilled: "今日已填：", noItems: "（無勾選項目）", chantTotal: "誥數合計",
@@ -801,6 +830,7 @@
           tabCalendar: "登录", tabReport: "月报表", tabSettings: "设定", mainNav: "主要检视",
           bannerReport: "本月 1 至 5 日是呈报期：请核对上个月奋斗卡，列印呈品牌所属教院，并汇出一份备份留底。",
           bannerReportBtn: "查看上月报表",
+          noticeText: "这不是天帝教官方出的工具，只是一次试用邀请。已经在使用官方电子奋斗卡、或正准备要用的同奋，不建议使用这个 App。",
           storageWarn: "此装置无法储存资料（浏览器储存空间不可用），本次开启所填的内容在关闭后不会保留。请改用一般浏览模式开启，或汇出备份留底。",
           streak: "连续填卡", daysUnit: "天",
           todayFilled: "今日已填：", noItems: "（无勾选项目）", chantTotal: "诰数合计",
@@ -883,6 +913,7 @@
           tabCalendar: "Log", tabReport: "Monthly Report", tabSettings: "Settings", mainNav: "Main views",
           bannerReport: "Days 1–5 are the reporting period: please check last month's Mobile Striving Card, print and submit it to your temple, and export a backup to keep.",
           bannerReportBtn: "View last month's report",
+          noticeText: "This is not an official Tiandi Teachings tool — a trial invitation only. If you already use the official electronic striving card, or plan to use it, this app is not recommended for you.",
           storageWarn: "This device cannot save data (browser storage is unavailable). Anything you enter now will not be kept after you close the app. Please open it in a normal browser window, or export a backup to keep.",
           streak: "Logging streak", daysUnit: "days",
           todayFilled: "Logged today: ", noItems: "(no items checked)", chantTotal: "Total chanting",
@@ -2581,6 +2612,13 @@
         var showBanner = tt.d >= 1 && tt.d <= 5;
 
         var h = headerBar + '<div class="wrap screen-only">';
+        /* Trial disclaimer: first thing below the red header bar on
+           the 登錄 view only, until dismissed (remembered in
+           localStorage under NOTICE_KEY). */
+        if (ui.view === "calendar" && !noticeDismissed()) {
+          h += '<div class="notice-banner" role="note"><p>' + esc(t("noticeText")) + "</p>" +
+            '<button type="button" class="notice-close" data-act="notice-dismiss" aria-label="' + esc(t("close")) + '">×</button></div>';
+        }
         if (showBanner) {
           h += '<div class="banner" role="note">' + esc(t("bannerReport")) +
             '<button type="button" data-act="goto-report">' + esc(t("bannerReportBtn")) + '</button></div>';
@@ -2840,6 +2878,10 @@
             ui.settingsError = null;
             ui.confirmSlot = null;
             ui.confirmReflRemove = null;
+            render();
+            break;
+          case "notice-dismiss":
+            try { localStorage.setItem(NOTICE_KEY, "1"); } catch (err) { /* ignore */ }
             render();
             break;
           case "goto-report": {
