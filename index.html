@@ -1057,17 +1057,29 @@
 
       /* ------------------------------------------------------------
          Lunar calendar helpers built on the platform's Chinese
-         calendar (Intl.DateTimeFormat "chinese") — no external data.
-         干支月 uses the standard 年上起月 rule from the lunar year stem.
+         calendar (Intl.DateTimeFormat "chinese", Asia/Shanghai) plus
+         a verified lunar-new-year table (Hong Kong Observatory
+         Gregorian-Lunar Calendar Conversion Tables) correcting
+         ICU's wrong CNY for 2027 (Feb 7 -> Feb 6) and 2030
+         (Feb 2 -> Feb 3). 干支月 uses the standard 年上起月 rule
+         from the lunar year stem.
          ------------------------------------------------------------ */
+
+      function daysBetween(aIso, bIso) {
+        var a = Date.parse(aIso + "T00:00:00Z"), b = Date.parse(bIso + "T00:00:00Z");
+        return Math.round((b - a) / 86400000);
+      }
+      function shiftIso(iso, delta) {
+        var dt = new Date(Date.parse(iso + "T00:00:00Z") + delta * 86400000);
+        return dt.getUTCFullYear() + "-" + pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate());
+      }
+
       var STEMS = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
       var BRANCHES = ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"];
-      var monthDayFmt = new Intl.DateTimeFormat("zh-Hant-u-ca-chinese", { month: "long", day: "numeric" });
+      var monthDayFmt = new Intl.DateTimeFormat("zh-Hant-u-ca-chinese", { month: "long", day: "numeric", timeZone: "Asia/Shanghai" });
       var DIGITS = ["", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
       var MONTH_NAMES = ["正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "冬月", "臘月"];
 
-      // Some WebView/ICU builds return raw month codes like "M10" (or
-      // "閏M6") instead of 十月. Map those back to the proper name.
       function normalizeMonthName(raw) {
         var isLeap = raw.indexOf("閏") === 0;
         var base = isLeap ? raw.slice(1) : raw;
@@ -1103,9 +1115,21 @@
         return v ? v : 0;
       }
 
-      var lnyCache = {};
-      function lunarNewYearIso(gregYear) {
-        if (lnyCache[gregYear]) return lnyCache[gregYear];
+      // Verified lunar new year (正月初一) dates, Gregorian, from the Hong Kong
+      // Observatory Gregorian–Lunar Calendar Conversion Tables (1901–2100).
+      // ICU's built-in Chinese calendar is wrong for 2027 (says Feb 7) and
+      // 2030 (says Feb 2): in both years the new moon falls minutes before
+      // midnight Beijing time. The table wins over the Intl probe.
+      var CNY = {
+        2024: "2024-02-10", 2025: "2025-01-29", 2026: "2026-02-17",
+        2027: "2027-02-06", 2028: "2028-01-26", 2029: "2029-02-13",
+        2030: "2030-02-03", 2031: "2031-01-23", 2032: "2032-02-11",
+        2033: "2033-01-31", 2034: "2034-02-19", 2035: "2035-02-08"
+      };
+
+      var icuLnyCache = {};
+      function icuLunarNewYearIso(gregYear) {
+        if (icuLnyCache[gregYear]) return icuLnyCache[gregYear];
         var found = gregYear + "-02-20";
         for (var off = 0; off <= 40; off++) {
           var dt = new Date(Date.UTC(gregYear, 0, 20 + off, 12));
@@ -1120,6 +1144,14 @@
             break;
           }
         }
+        icuLnyCache[gregYear] = found;
+        return found;
+      }
+
+      var lnyCache = {};
+      function lunarNewYearIso(gregYear) {
+        if (lnyCache[gregYear]) return lnyCache[gregYear];
+        var found = CNY[gregYear] || icuLunarNewYearIso(gregYear);
         lnyCache[gregYear] = found;
         return found;
       }
@@ -1140,6 +1172,74 @@
         return "三十";
       }
 
+      // ICU's first-lunar-month boundaries, cached per lunar year. ICU gets the
+      // 二月初一 and 臘月初一 right even in the shifted years (2027, 2030) —
+      // only the first lunar month itself is off — so they anchor the fix.
+      var icuMonthCache = {};
+      function icuMonth2Start(lunarYear) {
+        var key = lunarYear + "-m2";
+        if (icuMonthCache[key]) return icuMonthCache[key];
+        var iso = icuLunarNewYearIso(lunarYear);
+        var found = shiftIso(iso, 35);
+        for (var off = 0; off <= 35; off++) {
+          var cand = shiftIso(iso, off);
+          var p = cand.split("-");
+          var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12));
+          var parts = monthDayFmt.formatToParts(dt);
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === "month" && normalizeMonthName(parts[i].value) === "二月") { found = cand; off = 99; break; }
+          }
+        }
+        icuMonthCache[key] = found;
+        return found;
+      }
+      function icuMonth12Start(lunarYear) {
+        var key = lunarYear + "-m12";
+        if (icuMonthCache[key]) return icuMonthCache[key];
+        var iso = icuLunarNewYearIso(lunarYear);
+        var found = shiftIso(iso, -35);
+        for (var off = 1; off <= 35; off++) {
+          var cand = shiftIso(iso, -off);
+          var p = cand.split("-");
+          var dt = new Date(Date.UTC(Number(p[0]), Number(p[1]) - 1, Number(p[2]), 12));
+          var parts = monthDayFmt.formatToParts(dt);
+          var mn = "";
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === "month") mn = normalizeMonthName(parts[i].value);
+          }
+          if (mn !== "臘月") { found = shiftIso(cand, 1); break; }
+        }
+        icuMonthCache[key] = found;
+        return found;
+      }
+
+      // Corrects ICU's first-lunar-month error for years where its CNY
+      // disagrees with the verified table (2027: ICU one day late; 2030:
+      // ICU one day early). Returns {monthName, day} or null (no correction).
+      // Two windows: the first lunar month itself (anchored on the table CNY),
+      // and — when ICU is early — the last day(s) of 臘月 that ICU wrongly
+      // calls 正月 (their lunar year is ly, but the shifted CNY is ly+1's).
+      function correctFirstMonth(y, m, d) {
+        var iso = isoOf(y, m, d);
+        var ly = iso >= lunarNewYearIso(y) ? y : y - 1;
+        var T = lunarNewYearIso(ly);
+        var I = icuLunarNewYearIso(ly);
+        if (T !== I) {
+          var m2 = icuMonth2Start(ly);
+          if (iso >= T && iso < m2) {
+            return { monthName: "正月", day: daysBetween(T, iso) + 1 };
+          }
+        }
+        var Tnext = lunarNewYearIso(ly + 1);
+        var Inext = icuLunarNewYearIso(ly + 1);
+        if (Tnext !== Inext && daysBetween(Tnext, Inext) < 0 && iso >= Inext && iso < Tnext) {
+          var m12start = icuMonth12Start(ly + 1);
+          var m12len = daysBetween(m12start, Tnext);
+          return { monthName: "臘月", day: m12len - daysBetween(iso, Tnext) + 1 };
+        }
+        return null;
+      }
+
       var lunarCache = {};
       function lunarInfo(y, m, d) {
         var key = y + "-" + m + "-" + d;
@@ -1151,6 +1251,8 @@
           if (parts[i].type === "month") monthName = normalizeMonthName(parts[i].value);
           if (parts[i].type === "day") day = parseLunarDay(parts[i].value);
         }
+        var fix = correctFirstMonth(y, m, d);
+        if (fix) { monthName = fix.monthName; day = fix.day; }
         var yearGanzhi = yearGanzhiFor(y, m, d);
         var isLeap = monthName.indexOf("閏") === 0;
         var baseMonthName = isLeap ? monthName.slice(1) : monthName;
