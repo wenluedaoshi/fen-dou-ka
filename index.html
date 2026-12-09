@@ -407,6 +407,11 @@
       .report-tools input[type="number"] { width: 6.5rem; border: 1px solid var(--border); background: var(--surface); border-radius: 0.5rem; padding: 0.375rem 0.5rem; color: var(--text); }
       .report-nav { border: 1px solid var(--border); border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; min-height: 2.25rem; background: var(--surface); }
       .report-tools .btn-accent { margin-left: auto; padding: 0.5rem 1rem; font-size: 0.875rem; }
+      .report-format-row { margin-top: 0.75rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+      .report-format-row .seg { background: var(--surface); }
+      .report-actions { margin-left: auto; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .report-actions .btn-accent, .report-actions .btn-outline-accent { padding: 0.5rem 1rem; font-size: 0.875rem; }
+      .report-actions .btn-share svg { width: 1.1rem; height: 1.1rem; }
       .stat-grid { margin-top: 1rem; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.5rem; }
       @media (min-width: 640px) { .stat-grid { grid-template-columns: repeat(4, 1fr); } }
       .stat { border: 1px solid var(--border); background: var(--surface); border-radius: 0.5rem; padding: 0.625rem 0.75rem; }
@@ -424,6 +429,8 @@
       .report-note { margin-top: 1rem; font-size: 0.875rem; color: var(--dim); line-height: 1.5; }
       .card-scroll { margin-top: 0.5rem; overflow-x: auto; border: 1px solid var(--border); border-radius: 0.5rem; }
       .card-scroll > div { min-width: 1060px; }
+      .table-scroll { margin-top: 0.5rem; overflow-x: auto; border: 1px solid var(--border); border-radius: 0.5rem; }
+      .table-scroll > div { min-width: 720px; }
 
       /* ---- print preview ---- */
       .pp-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-top: 1rem; }
@@ -435,6 +442,7 @@
       .pp-share-note { margin-top: 0.75rem; border: 1px solid var(--gold); border-radius: 0.5rem; background: color-mix(in srgb, var(--gold) 10%, transparent); padding: 0.625rem 0.75rem; font-size: 0.875rem; line-height: 1.5; }
       .pp-cardwrap { overflow-x: auto; padding: 0 0.5rem 1.5rem; }
       .pp-cardwrap > div { margin: 0 auto; min-width: 1060px; max-width: 72rem; }
+      .pp-cardwrap--table > div { min-width: 760px; max-width: 760px; }
 
       /* ---- modal panel ---- */
       .overlay {
@@ -602,15 +610,34 @@
       .pc-rnotes { padding: 6px 12px 0; font-size: 12px; line-height: 1.75; }
       .pc-rnotes p { margin: 0 0 2px; text-align: left; }
 
-      /* ---- print: only the faithful paper card prints ---- */
+      /* ---- monthly report table (月報表, fixed px like the card) ---- */
+      .monthly-report { background: #fff; color: #000; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; padding: 12px; }
+      .mr-title { text-align: center; font-size: 19px; font-weight: 900; letter-spacing: 0.08em; margin: 0; padding-bottom: 6px; }
+      .mr-who { display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 14px; margin: 0 0 8px; }
+      .mr-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid #171717; font-size: 13px; }
+      .mr-table th, .mr-table td { border: 1px solid #262626; text-align: center; vertical-align: middle; padding: 2px 1px; line-height: 1.35; word-break: break-all; }
+      .mr-table thead th { font-weight: 700; }
+      .mr-table .mr-items { font-weight: 700; letter-spacing: 0.04em; }
+      .mr-table tfoot th, .mr-table tfoot td { font-weight: 700; border-top: 2px solid #171717; }
+      .mr-legend-title { font-size: 15px; font-weight: 700; letter-spacing: 0.2em; margin: 10px 0 4px; }
+      .mr-legend { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; font-size: 13px; line-height: 1.8; }
+      .mr-legend p { margin: 0; text-align: left; }
+
+      /* ---- print: only the selected report format prints ---- */
+      .print-card { page: card-page; }
+      .monthly-report { page: table-page; }
       .print-only { display: none; }
       @media print {
         :root { font-size: 16px !important; }
         .screen-only { display: none !important; }
         .print-only { display: block !important; }
         html, body { height: auto !important; background: #fff !important; }
-        .print-card { break-inside: avoid; }
+        .print-card, .monthly-report { break-inside: avoid; }
+        .pp-cardwrap, .table-scroll, .card-scroll { overflow: visible; padding: 0; }
+        .pp-cardwrap--table > div { min-width: 0; width: 100%; }
         @page { size: A4 landscape; margin: 8mm; }
+        @page card-page { size: A4 landscape; margin: 8mm; }
+        @page table-page { size: A4 portrait; margin: 8mm; }
       }
     </style>
   </head>
@@ -795,14 +822,16 @@
           legendDayTotal: " · 金字：當日誥數合計",
           notFilled: "尚未填寫", onlyCounts: "（僅誥數／備註）",
           reportAria: "月報表", yearLabel: "年份", monthLabel: "月份", reportYear: "報表年份", reportMonth: "報表月份",
-          monthOpt: "月", printBtn: "列印／儲存 奮鬥卡",
+          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奮鬥卡", formatTable: "月報表",
           statFilledDays: "已填天數", statHuang: "皇誥總數", statBao: "寶誥總數", statTotal: "誥數總計",
           tallyClassics: "經典誦持（本月合計）", classicUnit: "本",
           sittingLineA: "靜坐：本月合計", sittingLineB: "分鐘 · 有靜坐天數", sittingLineC: "天",
           tallyItems: "各項目落實天數",
-          reportNote: "下方為擬真實體卡預覽。按上方「列印／儲存 奮鬥卡」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（橫式 A4）。",
-          ppBack: "← 返回月報表", ppTitleSuffix: "奮鬥卡・列印版",
+          reportNote: "下方為擬真實體卡預覽。按上方「列印」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（橫式 A4）；按「分享」可直接分享這個月的奮鬥卡 PDF。",
+          reportNoteTable: "下方為月報表預覽。按上方「列印」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（直式 A4）；按「分享」可直接分享這個月的月報表 PDF。",
+          ppBack: "← 返回月報表", ppTitleSuffix: "奮鬥卡・列印版", ppTitleSuffixTable: "月報表・列印版",
           ppDesc: "按分享圖示的「分享 PDF」會產生這個月的奮鬥卡 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張卡（在 App 內直接按列印可能不會有反應）。",
+          ppDescTable: "按分享圖示的「分享 PDF」會產生這個月的月報表 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張表（在 App 內直接按列印可能不會有反應）。",
           ppShare: "分享 PDF", ppBusy: "產生 PDF 中…", ppPrint: "以瀏覽器列印本頁",
           ppNoteA: "這個環境無法直接開啟系統分享選單，已改為下載 PDF 檔案「", ppNoteB: "」。請到「下載」資料夾（或檔案 App）對該檔案按「分享」，就能開啟系統分享選單傳送。",
           ppError: "PDF 產生失敗，請改用「以瀏覽器列印本頁」列印，或再試一次。",
@@ -876,14 +905,16 @@
           legendDayTotal: " · 金字：当日诰数合计",
           notFilled: "尚未填写", onlyCounts: "（仅诰数／备注）",
           reportAria: "月报表", yearLabel: "年份", monthLabel: "月份", reportYear: "报表年份", reportMonth: "报表月份",
-          monthOpt: "月", printBtn: "列印／储存 奋斗卡",
+          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奋斗卡", formatTable: "月报表",
           statFilledDays: "已填天数", statHuang: "皇诰总数", statBao: "宝诰总数", statTotal: "诰数总计",
           tallyClassics: "经典诵持（本月合计）", classicUnit: "本",
           sittingLineA: "静坐：本月合计", sittingLineB: "分钟 · 有静坐天数", sittingLineC: "天",
           tallyItems: "各项目落实天数",
-          reportNote: "下方为拟真实体卡预览。按上方「列印／储存 奋斗卡」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（横式 A4）。",
-          ppBack: "← 返回月报表", ppTitleSuffix: "奋斗卡・列印版",
+          reportNote: "下方为拟真实体卡预览。按上方「列印」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（横式 A4）；按「分享」可直接分享这个月的奋斗卡 PDF。",
+          reportNoteTable: "下方为月报表预览。按上方「列印」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（直式 A4）；按「分享」可直接分享这个月的月报表 PDF。",
+          ppBack: "← 返回月报表", ppTitleSuffix: "奋斗卡・列印版", ppTitleSuffixTable: "月报表・列印版",
           ppDesc: "按分享图示的「分享 PDF」会产生这个月的奋斗卡 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张卡（在 App 内直接按列印可能不会有反应）。",
+          ppDescTable: "按分享图示的「分享 PDF」会产生这个月的月报表 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张表（在 App 内直接按列印可能不会有反应）。",
           ppShare: "分享 PDF", ppBusy: "产生 PDF 中…", ppPrint: "以浏览器列印本页",
           ppNoteA: "这个环境无法直接开启系统分享选单，已改为下载 PDF 档案「", ppNoteB: "」。请到「下载」资料夹（或档案 App）对该档案按「分享」，就能开启系统分享选单传送。",
           ppError: "PDF 产生失败，请改用「以浏览器列印本页」列印，或再试一次。",
@@ -957,14 +988,16 @@
           legendDayTotal: " · Gold number: day's chanting total",
           notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
           reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
-          monthOpt: "", printBtn: "Print / Save Mobile Striving Card",
+          monthOpt: "", btnPrint: "Print", btnShare: "Share", formatCard: "奮鬥卡", formatTable: "月報表",
           statFilledDays: "Days logged", statHuang: "Imperial Gao total", statBao: "Precious Gao total", statTotal: "Chanting total",
           tallyClassics: "Classics chanted (month total)", classicUnit: "vol.",
           sittingLineA: "Sitting meditation: month total", sittingLineB: "minutes · days with meditation", sittingLineC: "",
           tallyItems: "Days completed per Striving Item",
-          reportNote: "Below is a preview of the paper card. Use “Print / Save Mobile Striving Card” above to open the print page, then share a PDF or print from your browser (A4 landscape).",
-          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Mobile Striving Card · Print version",
+          reportNote: "Below is a preview of the paper card. Use “Print” above to open the print page, then share a PDF or print from your browser (A4 landscape); use “Share” to share this month’s card PDF directly.",
+          reportNoteTable: "Below is a preview of the 月報表. Use “Print” above to open the print page, then share a PDF or print from your browser (A4 portrait); use “Share” to share this month’s 月報表 PDF directly.",
+          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Mobile Striving Card · Print version", ppTitleSuffixTable: "月報表 · Print version",
           ppDesc: "“Share PDF” creates this month's Mobile Striving Card as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the card below will print. (Printing directly inside an app may not respond.)",
+          ppDescTable: "“Share PDF” creates this month’s 月報表 as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the table below will print. (Printing directly inside an app may not respond.)",
           ppShare: "Share PDF", ppBusy: "Creating PDF…", ppPrint: "Print this page in the browser",
           ppNoteA: "The system share menu cannot be opened here, so the PDF file “", ppNoteB: "” was downloaded instead. Open it in your Downloads folder (or Files app) and tap “Share” to send it.",
           ppError: "The PDF could not be created. Please use “Print this page in the browser” instead, or try again.",
@@ -1836,6 +1869,79 @@
           "</div></div>";
       }
 
+      /* ------------------------------------------------------------
+         Monthly report table （月報表） — the paper-style second
+         format, built from the same stored daily entries as the
+         奮鬥卡 for the displayed month. Items 10/11/12 display as
+         A/B/C here (paper-form convention); the 奮鬥卡 keeps 1-12.
+         Sitting sessions map in entry order to 卯／午／酉／子；
+         classics columns follow the paper order 廿字／奮鬥／
+         平等／大同／親和／北斗 (CLASSICS indices 0,1,4,5,2,3).
+         Always Chinese, in every interface language, like the card.
+         ------------------------------------------------------------ */
+      function monthlyReportHtml(y, m) {
+        var profile = state.profile;
+        var list = monthEntries(y, m);
+        var sums = monthChantSums(list);
+        var classicCols = [0, 1, 4, 5, 2, 3];
+        var classicHeads = ["廿字", "奮鬥", "平等", "大同", "親和", "北斗"];
+        var sitHeads = ["卯", "午", "酉", "子"];
+        function itemLabel(n) { return n <= 9 ? String(n) : "ABC".charAt(n - 10); }
+        function cell(v) { return v === null || v === undefined || v === 0 ? "" : fmtNum(v); }
+        var sitTotals = [0, 1, 2, 3].map(function (i) {
+          return list.reduce(function (sum, e) { return sum + (e.sitting[i] || 0); }, 0);
+        });
+        var classicTotals = classicCols.map(function (ci) {
+          return list.reduce(function (sum, e) { return sum + (e.classics[ci] || 0); }, 0);
+        });
+
+        var rows = "";
+        var count = daysInMonth(y, m);
+        for (var d = 1; d <= count; d++) {
+          var e = entryByDate(isoOf(y, m, d));
+          var items = e && e.items.length > 0 ? e.items.map(itemLabel).join(" ") : "";
+          rows += "<tr><td>" + d + '</td><td class="mr-items">' + esc(items) + "</td>" +
+            "<td>" + (e ? cell(e.huangCount) : "") + "</td>" +
+            "<td>" + (e ? cell(e.baoCount) : "") + "</td>" +
+            sitHeads.map(function (_, i) { return "<td>" + (e ? cell(e.sitting[i]) : "") + "</td>"; }).join("") +
+            classicCols.map(function (ci) { return "<td>" + (e ? cell(e.classics[ci]) : "") + "</td>"; }).join("") +
+            "</tr>";
+        }
+
+        var legend = ITEMS.map(function (it) {
+          return "<p>" + itemLabel(it.n) + ". " + esc(it.name) + "</p>";
+        }).join("");
+
+        return '<div class="monthly-report">' +
+          '<p class="mr-title">天帝教同奮 ' + y + "年" + m + "月月報表</p>" +
+          '<p class="mr-who"><span>姓名：' + esc(profile.name) + "</span>" +
+          "<span>道名：" + esc(profile.daoName) + "</span>" +
+          "<span>所屬教院：" + esc(profile.temple) + "</span></p>" +
+          '<table class="mr-table"><colgroup>' +
+          '<col style="width:5%" /><col style="width:16%" /><col style="width:9%" /><col style="width:7%" />' +
+          '<col style="width:6%" /><col style="width:6%" /><col style="width:6%" /><col style="width:6%" />' +
+          '<col style="width:6.5%" /><col style="width:6.5%" /><col style="width:6.5%" />' +
+          '<col style="width:6.5%" /><col style="width:6.5%" /><col style="width:6.5%" />' +
+          "</colgroup><thead>" +
+          '<tr><th rowspan="2">日期</th><th rowspan="2">奮鬥項目</th><th rowspan="2">皇誥數</th><th rowspan="2">寶誥數</th>' +
+          '<th colspan="4">靜坐時間</th><th colspan="6">誦唸數</th></tr>' +
+          "<tr>" + sitHeads.map(function (h) { return "<th>" + h + "</th>"; }).join("") +
+          classicHeads.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>" +
+          "</thead><tbody>" + rows + "</tbody>" +
+          "<tfoot><tr><th>合計</th><td></td>" +
+          "<td>" + fmtNum(sums.sumA) + "</td><td>" + fmtNum(sums.sumB) + "</td>" +
+          sitTotals.map(function (v) { return "<td>" + fmtNum(v) + "</td>"; }).join("") +
+          classicTotals.map(function (v) { return "<td>" + fmtNum(v) + "</td>"; }).join("") +
+          "</tr></tfoot></table>" +
+          '<p class="mr-legend-title">奮鬥項目</p>' +
+          '<div class="mr-legend">' + legend + "</div>" +
+          "</div>";
+      }
+
+      function reportFormatHtml(y, m) {
+        return ui.reportFormat === "table" ? monthlyReportHtml(y, m) : printCardHtml(y, m);
+      }
+
       function downloadBlob(blob, filename) {
         var url = URL.createObjectURL(blob);
         var a = document.createElement("a");
@@ -1854,8 +1960,9 @@
          and offline). The PDF is then shared through the native
          system share sheet, exactly like the HTML file above.
          ------------------------------------------------------------ */
-      function buildPdfBlob(jpeg, imgW, imgH) {
-        var pageW = 841.89, pageH = 595.28; // A4 landscape, pt
+      function buildPdfBlob(jpeg, imgW, imgH, portrait) {
+        var pageW = portrait ? 595.28 : 841.89; // A4, pt
+        var pageH = portrait ? 841.89 : 595.28;
         var margin = 22.68; // 8mm, same margin as the print layout
         var availW = pageW - margin * 2;
         var availH = pageH - margin * 2;
@@ -1896,7 +2003,8 @@
         return new Blob(chunks, { type: "application/pdf" });
       }
 
-      function generateCardPdfBlob(y, m) {
+      function generateCardPdfBlob(y, m, format) {
+        var isTable = format === "table";
         return new Promise(function (resolve, reject) {
           if (typeof html2canvas !== "function") { reject(new Error("html2canvas unavailable")); return; }
           // Render a fresh copy of the card off-screen at a fixed
@@ -1904,14 +2012,14 @@
           // viewport, the preview's horizontal scroll position, or
           // the 字體大小 setting (the card is fixed-px by design).
           var holder = document.createElement("div");
-          holder.style.cssText = "position:absolute;left:-10000px;top:0;width:1084px;background:#fff;";
-          holder.innerHTML = printCardHtml(y, m);
+          holder.style.cssText = "position:absolute;left:-10000px;top:0;width:" + (isTable ? 760 : 1084) + "px;background:#fff;";
+          holder.innerHTML = isTable ? monthlyReportHtml(y, m) : printCardHtml(y, m);
           document.body.appendChild(holder);
           var done = false;
           function cleanup() {
             if (holder.parentNode) holder.parentNode.removeChild(holder);
           }
-          html2canvas(holder.querySelector(".print-card"), {
+          html2canvas(holder.querySelector(isTable ? ".monthly-report" : ".print-card"), {
             scale: 2, backgroundColor: "#ffffff", logging: false,
           }).then(function (canvas) {
             canvas.toBlob(function (blob) {
@@ -1920,7 +2028,7 @@
               done = true;
               if (!blob) { reject(new Error("JPEG encode failed")); return; }
               blob.arrayBuffer().then(function (buf) {
-                resolve(buildPdfBlob(new Uint8Array(buf), canvas.width, canvas.height));
+                resolve(buildPdfBlob(new Uint8Array(buf), canvas.width, canvas.height, isTable));
               }, reject);
             }, "image/jpeg", 0.92);
           }, function (err) {
@@ -1932,15 +2040,16 @@
 
       function sharePdfDocument(y, m) {
         if (ui.pdfBusy) return;
-        gaEvent("share_pdf", {});
+        var format = ui.reportFormat === "table" ? "table" : "card";
+        gaEvent("share_pdf", { report_format: format });
         ui.pdfBusy = true;
         ui.pdfError = false;
         render();
         // Let the 「產生 PDF 中…」 state paint before rasterizing.
         setTimeout(function () {
-          generateCardPdfBlob(y, m).then(function (blob) {
+          generateCardPdfBlob(y, m, format).then(function (blob) {
             ui.pdfBusy = false;
-            var filename = "奮鬥卡-" + y + "年" + pad(m) + "月.pdf";
+            var filename = (format === "table" ? "月報表-" : "奮鬥卡-") + y + "年" + pad(m) + "月.pdf";
             function fallbackDownload() {
               downloadBlob(blob, filename);
               ui.pdfNote = filename;
@@ -1987,6 +2096,7 @@
         calMode: "month",           // month | day
         viewY: 0, viewM: 0,
         reportY: 0, reportM: 0,
+        reportFormat: "card",       // card （奮鬥卡， default) | table （月報表）
         printPreview: false,
         pdfBusy: false,
         pdfNote: "",
@@ -2180,8 +2290,27 @@
           '<input id="report-year" type="number" inputmode="numeric" aria-label="' + esc(t("reportYear")) + '" data-change="report-year" value="' + y + '" />' +
           '<label for="report-month">' + esc(t("monthLabel")) + '</label>' +
           '<select id="report-month" aria-label="' + esc(t("reportMonth")) + '" data-change="report-month">' + months + "</select>" +
-          '<button type="button" class="report-nav" data-act="report-shift" data-delta="1" aria-label="' + esc(t("nextMonth")) + '">→</button>' +
-          '<button type="button" class="btn-accent" data-act="print-preview">' + esc(t("printBtn")) + '</button></div>';
+          '<button type="button" class="report-nav" data-act="report-shift" data-delta="1" aria-label="' + esc(t("nextMonth")) + '">→</button></div>';
+
+        /* Format switcher （奮鬥卡 default / 月報表） with the one
+           列印 and one 分享 button; both follow the selected format. */
+        var isTable = ui.reportFormat === "table";
+        h += '<div class="report-format-row">' +
+          '<div class="seg" role="group">' +
+          '<button type="button" data-act="report-format" data-format="card" aria-pressed="' + (!isTable) + '">' + esc(t("formatCard")) + '</button>' +
+          '<button type="button" data-act="report-format" data-format="table" aria-pressed="' + isTable + '">' + esc(t("formatTable")) + '</button></div>' +
+          '<div class="report-actions">' +
+          '<button type="button" class="btn-accent" data-act="print-preview">' + esc(t("btnPrint")) + '</button>' +
+          '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="' + esc(t("btnShare")) + '"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? esc(t("ppBusy")) : esc(t("btnShare"))) + '</span></button>' +
+          "</div></div>";
+        if (ui.pdfNote) {
+          h += '<p class="pp-share-note" role="status">' + esc(t("ppNoteA")) + esc(ui.pdfNote) + esc(t("ppNoteB")) + '</p>';
+        }
+        if (ui.pdfError) {
+          h += '<p class="pp-share-note" role="status">' + esc(t("ppError")) + '</p>';
+        }
+
+        if (!isTable) {
 
         h += '<div class="stat-grid">' + stats.map(function (s) {
           return '<div class="stat"><p class="sl">' + esc(s.label) + '</p><p class="sv font-display">' + esc(s.value) + "</p></div>";
@@ -2202,18 +2331,24 @@
 
         h += '<p class="report-note">' + esc(t("reportNote")) + '</p>';
         h += '<div class="card-scroll"><div>' + printCardHtml(y, m) + "</div></div>";
+        } else {
+          h += '<p class="report-note">' + esc(t("reportNoteTable")) + '</p>';
+          h += '<div class="table-scroll"><div>' + monthlyReportHtml(y, m) + "</div></div>";
+        }
         h += "</section>";
         return h;
       }
 
       function printPreviewHtml() {
         var y = ui.reportY, m = ui.reportM;
-        var title = curLang === "en" ? fmtYM(y, m) + " " + t("ppTitleSuffix") : y + "年" + m + "月" + t("ppTitleSuffix");
+        var isTable = ui.reportFormat === "table";
+        var suffix = t(isTable ? "ppTitleSuffixTable" : "ppTitleSuffix");
+        var title = curLang === "en" ? fmtYM(y, m) + " " + suffix : y + "年" + m + "月" + suffix;
         var h = '<div class="screen-only" style="margin:0 auto;width:100%;max-width:64rem;padding:0 1rem 1.5rem">';
         h += '<div class="pp-tools">' +
           '<button type="button" class="btn-ghost" data-act="print-back" style="font-weight:600">' + esc(t("ppBack")) + '</button>' +
           '<p class="pp-title font-display">' + esc(title) + "</p></div>";
-        h += '<p class="pp-desc">' + esc(t("ppDesc")) + '</p>';
+        h += '<p class="pp-desc">' + esc(t(isTable ? "ppDescTable" : "ppDesc")) + '</p>';
         h += '<div class="pp-actions">' +
           '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="' + esc(t("ppShare")) + '"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? esc(t("ppBusy")) : esc(t("ppShare"))) + "</span></button>" +
           '<button type="button" class="btn-outline-accent" data-act="print-window">' + esc(t("ppPrint")) + '</button></div>';
@@ -2224,7 +2359,7 @@
           h += '<p class="pp-share-note" role="status">' + esc(t("ppError")) + '</p>';
         }
         h += "</div>";
-        h += '<div class="pp-cardwrap"><div>' + printCardHtml(y, m) + "</div></div>";
+        h += '<div class="pp-cardwrap' + (isTable ? " pp-cardwrap--table" : "") + '"><div>' + reportFormatHtml(y, m) + "</div></div>";
         return h;
       }
 
@@ -2959,7 +3094,7 @@
         h += "</main></div>";
 
         app.innerHTML = h;
-        printRoot.innerHTML = printCardHtml(ui.reportY, ui.reportM);
+        printRoot.innerHTML = reportFormatHtml(ui.reportY, ui.reportM);
         wireMain();
       }
 
@@ -3227,6 +3362,12 @@
           case "pick":
             openPanel(elx.getAttribute("data-date"));
             break;
+          case "report-format":
+            ui.reportFormat = elx.getAttribute("data-format") === "table" ? "table" : "card";
+            ui.pdfNote = "";
+            ui.pdfError = false;
+            render();
+            break;
           case "print-preview":
             ui.printPreview = true;
             render();
@@ -3371,13 +3512,31 @@
       // file) so the app can be installed via "Add to Home Screen".
       // Guarded: only on HTTPS or localhost, and any failure (including
       // sw.js being absent) leaves the page working exactly as before.
+      //
+      // Refresh on open: on launch only, ask the registration to check
+      // for a new version (registration.update()). If a new service
+      // worker is found and takes over, reload once so the user sees
+      // the latest version. The check never runs again while the app
+      // is open, so it cannot interrupt data entry; with no network
+      // the update check simply fails and the cached version opens
+      // as usual (offline fallback stays).
       if ("serviceWorker" in navigator &&
           (window.location.protocol === "https:" ||
            window.location.hostname === "localhost" ||
            window.location.hostname === "127.0.0.1")) {
+        var hadController = !!navigator.serviceWorker.controller;
+        var swReloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          // First install claiming the page is not an update.
+          if (!hadController || swReloaded) return;
+          swReloaded = true;
+          window.location.reload();
+        });
         window.addEventListener("load", function () {
-          navigator.serviceWorker.register("sw.js").catch(function () {
-            /* no service worker — the app still works without one */
+          navigator.serviceWorker.register("sw.js").then(function (registration) {
+            return registration.update();
+          }).catch(function () {
+            /* no service worker / offline — the app still works */
           });
         });
       }
