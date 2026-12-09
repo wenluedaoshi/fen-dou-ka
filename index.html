@@ -2049,6 +2049,33 @@
         return h;
       }
 
+      // Month-heading lunar line. A month containing the lunar new year shows
+      // BOTH year-month pairs (pre-CNY and post-CNY, two lines); every other
+      // month shows the single pair, exactly as before.
+      function ganzhiPairText(l) {
+        return l.yearGanzhi + "年" + l.monthName + "（" + l.monthGanzhi + "月）";
+      }
+      function cnyInMonth(y, m) {
+        var cands = [lunarNewYearIso(y), lunarNewYearIso(y + 1)];
+        for (var i = 0; i < cands.length; i++) {
+          var p = cands[i].split("-");
+          if (Number(p[0]) === y && Number(p[1]) === m) return cands[i];
+        }
+        return null;
+      }
+      function calGanzhiHtml(y, m) {
+        var first = lunarInfo(y, m, 1);
+        if (!first.yearGanzhi) return "";
+        var single = first.yearGanzhi + "年" + (first.monthGanzhi ? " " + first.monthGanzhi + "月" : "");
+        var cny = cnyInMonth(y, m);
+        if (!cny) return esc(single);
+        var p = cny.split("-");
+        if (Number(p[2]) <= 1) return esc(single);
+        var post = lunarInfo(Number(p[0]), Number(p[1]), Number(p[2]));
+        if (!post.yearGanzhi || !post.monthGanzhi || post.yearGanzhi === first.yearGanzhi) return esc(single);
+        return esc(ganzhiPairText(first)) + "<br>" + esc(ganzhiPairText(post));
+      }
+
       function calendarViewHtml(t0, todayIso) {
         var y = ui.viewY, m = ui.viewM;
         var list = monthEntries(y, m);
@@ -2062,10 +2089,9 @@
           '<button type="button" data-act="calmode" data-mode="month" aria-pressed="' + (ui.calMode === "month") + '">' + esc(t("calMonth")) + '</button>' +
           '<button type="button" data-act="calmode" data-mode="day" aria-pressed="' + (ui.calMode === "day") + '">' + esc(t("calDay")) + '</button></div>';
         h += '<div class="cal-navrow">';
-        var calLunar = lunarInfo(y, m, 1);
-        var ganzhiLine = calLunar.yearGanzhi ? calLunar.yearGanzhi + "年" + (calLunar.monthGanzhi ? " " + calLunar.monthGanzhi + "月" : "") : "";
+        var ganzhiHtml = calGanzhiHtml(y, m);
         h += '<div class="cal-title-wrap"><p class="cal-title font-display">' + esc(fmtYM(y, m)) + "</p>" +
-          (ganzhiLine ? '<p class="cal-ganzhi">' + esc(ganzhiLine) + "</p>" : "") + "</div>";
+          (ganzhiHtml ? '<p class="cal-ganzhi">' + ganzhiHtml + "</p>" : "") + "</div>";
         h += '<div class="cal-nav">' +
           '<button type="button" data-act="shift" data-delta="-1" aria-label="' + esc(t("prevMonth")) + '">←</button>' +
           '<button type="button" data-act="thismonth" aria-label="' + esc(t("thisMonth")) + '">' + esc(t("thisMonth")) + '</button>' +
