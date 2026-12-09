@@ -1,4 +1,4 @@
-const CACHE = "fendouka-v27";
+const CACHE = "fendouka-v28";
 const ASSETS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
