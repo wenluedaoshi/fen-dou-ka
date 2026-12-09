@@ -551,6 +551,33 @@
       .popup textarea { margin-top: 0; flex: 1; min-height: 12rem; resize: vertical; }
       .popup-actions { margin-top: 1rem; display: flex; gap: 0.5rem; }
       .popup-actions .done { flex: 1; }
+
+      /* ---- update notice (non-blocking card pinned to the bottom;
+         the container lets taps through to the app behind it, only
+         the card itself takes them, so the app stays usable and the
+         language picker can still be reached while it is showing) ---- */
+      .update-notice {
+        position: fixed; left: 0; right: 0; z-index: 45;
+        bottom: calc(0.75rem + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display: flex; justify-content: center; padding: 0 1rem;
+        pointer-events: none;
+      }
+      .update-card {
+        pointer-events: auto; width: 100%; max-width: 28rem;
+        display: flex; flex-direction: column; max-height: 70vh;
+        border: 1px solid var(--border); border-radius: 1rem;
+        background: var(--surface); color: var(--text);
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28); padding: 1rem;
+      }
+      .update-title {
+        margin: 0; font-size: 1.25rem; font-weight: 700; line-height: 1.35;
+        font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+      }
+      .update-body { overflow-y: auto; margin-top: 0.25rem; }
+      .update-date { margin: 0.75rem 0 0; font-size: 1rem; font-weight: 700; color: var(--accent); }
+      .update-list { margin: 0.25rem 0 0; padding-left: 1.25rem; font-size: 0.9375rem; line-height: 1.6; }
+      .update-list li { margin-top: 0.125rem; }
+      .update-ok { margin-top: 1rem; width: 100%; }
       .panel-foot { border-top: 1px solid var(--border); padding: 0.75rem 1rem; }
       .panel-foot .row { display: flex; gap: 0.5rem; align-items: center; }
       .panel-foot .save { flex: 1; white-space: nowrap; }
@@ -758,6 +785,101 @@
       function noticeDismissed() {
         try { return !!localStorage.getItem(NOTICE_KEY); } catch (err) { return false; }
       }
+
+      /* ================================================================
+         App version + update notice. On each release: bump
+         APP_VERSION and add a CHANGELOG entry for the new version
+         with its build/release date (a short list of what changed,
+         in all three languages). Entries accumulate — never remove
+         older ones: the Settings 更新記錄 section lists the full
+         history from this same data, grouped by date, latest date
+         first (same-day releases share one date heading).
+         The version number is internal only — used to detect that
+         a new version arrived — and is never shown to the user;
+         the notice and the history display dates instead.
+         On launch the last-seen version is read from localStorage
+         under SEEN_VERSION_KEY; if it exists and differs from
+         APP_VERSION, a dismissible notice lists the changes for
+         every version newer than the stored one, in the current
+         language, and APP_VERSION is saved as the seen version.
+         A brand-new user (nothing stored) just gets APP_VERSION
+         saved, with no notice. The check runs only after any
+         service-worker auto-reload has settled (see
+         scheduleUpdateNotice below and the service-worker script
+         at the end of this file), so the notice is never shown —
+         and the seen version never saved — on a page that is
+         about to reload into the new version.
+         ================================================================ */
+      var APP_VERSION = "v31";
+      var SEEN_VERSION_KEY = "xin-fendouka-html5-seen-version";
+      var CHANGELOG = {
+        "v30": {
+          date: "2026-12-09",
+          "zh-Hant": [
+            "月報表新增紙本表格格式，可用「奮鬥卡／月報表」切換。",
+            "開啟 App 時會檢查新版本，並自動更新到新版。",
+          ],
+          "zh-Hans": [
+            "月报表新增纸本表格格式，可用「奋斗卡／月报表」切换。",
+            "开启 App 时会检查新版本，并自动更新到新版。",
+          ],
+          "en": [
+            "The monthly report now has a paper-table format, with a 奮鬥卡 / 月報表 switcher.",
+            "The app now checks for a new version on open and refreshes to it.",
+          ],
+        },
+        "v31": {
+          date: "2026-12-09",
+          "zh-Hant": [
+            "新增更新提示：偵測到新版本時，會顯示這次更新了什麼。",
+            "設定新增「月報表靜坐標題」選項，可選卯、午、酉、子或 1、2、3、4。",
+          ],
+          "zh-Hans": [
+            "新增更新提示：侦测到新版本时，会显示这次更新了什么。",
+            "设定新增「月报表静坐标题」选项，可选卯、午、酉、子或 1、2、3、4。",
+          ],
+          "en": [
+            "New update notice: when a new version is detected, the app now shows what's new.",
+            "Settings now has a 月報表 sitting-session title option: 卯、午、酉、子 or 1、2、3、4.",
+          ],
+        },
+      };
+      /* Group changelog entries by their release date for display:
+         dates newest first (so the latest build date is at the very
+         top and the newest changes need no scrolling), and within a
+         date the newest version's lines first. `versions` limits the
+         grouping to those versions (the update notice passes only
+         the versions newer than the user's last-seen one); omit it
+         for the full history. Version keys never reach the page —
+         only the date heading and the change lines are rendered. */
+      function changelogGroups(versions) {
+        var keys = (versions || Object.keys(CHANGELOG)).slice().sort(function (a, b) {
+          return versionNumber(b) - versionNumber(a);
+        });
+        var groups = [];
+        var byDate = {};
+        keys.forEach(function (v) {
+          var entry = CHANGELOG[v];
+          if (!entry) return;
+          var date = entry.date || "";
+          if (!byDate[date]) {
+            byDate[date] = { date: date, versions: [] };
+            groups.push(byDate[date]);
+          }
+          byDate[date].versions.push(v);
+        });
+        groups.sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        return groups;
+      }
+      function changelogGroupLines(group) {
+        var lines = [];
+        group.versions.forEach(function (v) {
+          var entry = CHANGELOG[v];
+          var entryLines = (entry && (entry[curLang] || entry["zh-Hant"])) || [];
+          entryLines.forEach(function (line) { lines.push(line); });
+        });
+        return lines;
+      }
       var LANGS = ["zh-Hant", "zh-Hans", "en"];
       var curLang = "zh-Hant";
       try {
@@ -808,6 +930,7 @@
           bannerReport: "本月 1 至 5 日是呈報期：請核對上個月奮鬥卡，列印呈品牌所屬教院，並匯出一份備份留底。",
           bannerReportBtn: "查看上月報表",
           noticeText: "這不是天帝教官方出的工具，只是一次試用邀請。已經在使用官方電子奮鬥卡、或正準備要用的同奮，不建議使用這個 App。",
+          updateTitle: "有新內容", updateOk: "知道了",
           storageWarn: "此裝置無法儲存資料（瀏覽器儲存空間不可用），本次開啟所填的內容在關閉後不會保留。請改用一般瀏覽模式開啟，或匯出備份留底。",
           streak: "連續填卡", daysUnit: "天",
           todayFilled: "今日已填：", noItems: "（無勾選項目）", chantTotal: "誥數合計",
@@ -840,6 +963,10 @@
           langTitle: "語言", langHint: "選擇介面語言，設定會自動記住。月報表列印卡與農曆日期維持中文。",
           fontTitle: "字體大小", fontSmaller: "字體變小", fontBigger: "字體變大",
           fontHint: "按 − 或 ＋ 調整，整個畫面的文字會一起變小或變大，設定會自動記住。",
+          sitTitlesTitle: "月報表靜坐標題",
+          sitTitlesHint: "選擇月報表中靜坐時間四個欄位的標題，變更會自動記住。",
+          sitTitlesShichen: "卯、午、酉、子", sitTitlesNumbers: "1、2、3、4",
+          updateHistoryTitle: "更新記錄",
           profileTitle: "個人資料", fTemple: "所屬教院／教堂", fTemplePh: "例：鐳力阿", fName: "姓名", fDao: "道名",
           saveSettings: "儲存設定", saved: "已儲存",
           defItemsTitle: "預設奮鬥項目",
@@ -891,6 +1018,7 @@
           bannerReport: "本月 1 至 5 日是呈报期：请核对上个月奋斗卡，列印呈品牌所属教院，并汇出一份备份留底。",
           bannerReportBtn: "查看上月报表",
           noticeText: "这不是天帝教官方出的工具，只是一次试用邀请。已经在使用官方电子奋斗卡、或正准备要用的同奋，不建议使用这个 App。",
+          updateTitle: "有新内容", updateOk: "知道了",
           storageWarn: "此装置无法储存资料（浏览器储存空间不可用），本次开启所填的内容在关闭后不会保留。请改用一般浏览模式开启，或汇出备份留底。",
           streak: "连续填卡", daysUnit: "天",
           todayFilled: "今日已填：", noItems: "（无勾选项目）", chantTotal: "诰数合计",
@@ -923,6 +1051,10 @@
           langTitle: "语言", langHint: "选择介面语言，设定会自动记住。月报表列印卡与农历日期维持中文。",
           fontTitle: "字体大小", fontSmaller: "字体变小", fontBigger: "字体变大",
           fontHint: "按 − 或 ＋ 调整，整个画面的文字会一起变小或变大，设定会自动记住。",
+          sitTitlesTitle: "月报表静坐标题",
+          sitTitlesHint: "选择月报表中静坐时间四个栏位的标题，变更会自动记住。",
+          sitTitlesShichen: "卯、午、酉、子", sitTitlesNumbers: "1、2、3、4",
+          updateHistoryTitle: "更新记录",
           profileTitle: "个人资料", fTemple: "所属教院／教堂", fTemplePh: "例：镭力阿", fName: "姓名", fDao: "道名",
           saveSettings: "储存设定", saved: "已储存",
           defItemsTitle: "预设奋斗项目",
@@ -974,6 +1106,7 @@
           bannerReport: "Days 1–5 are the reporting period: please check last month's Mobile Striving Card, print and submit it to your temple, and export a backup to keep.",
           bannerReportBtn: "View last month's report",
           noticeText: "This is not an official Tiandi Teachings tool — a trial invitation only. If you already use the official electronic striving card, or plan to use it, this app is not recommended for you.",
+          updateTitle: "What's new", updateOk: "OK",
           storageWarn: "This device cannot save data (browser storage is unavailable). Anything you enter now will not be kept after you close the app. Please open it in a normal browser window, or export a backup to keep.",
           streak: "Logging streak", daysUnit: "days",
           todayFilled: "Logged today: ", noItems: "(no items checked)", chantTotal: "Total chanting",
@@ -1006,6 +1139,10 @@
           langTitle: "Language", langHint: "Choose the interface language. Your choice is remembered automatically. The printed monthly report card and lunar dates stay in Chinese.",
           fontTitle: "Font Size", fontSmaller: "Smaller font", fontBigger: "Larger font",
           fontHint: "Tap − or + to make all text on screen smaller or larger. The setting is remembered automatically.",
+          sitTitlesTitle: "月報表 Sitting Session Titles",
+          sitTitlesHint: "Choose the four sitting-session column headings in the 月報表. Your choice is remembered automatically.",
+          sitTitlesShichen: "卯、午、酉、子", sitTitlesNumbers: "1、2、3、4",
+          updateHistoryTitle: "Update History",
           profileTitle: "Profile", fTemple: "Temple / Church", fTemplePh: "e.g. Leili'a", fName: "Name", fDao: "Dao Name",
           saveSettings: "Save Settings", saved: "Saved",
           defItemsTitle: "Default Striving Items",
@@ -1518,7 +1655,11 @@
       var STORE_KEY = "xin-fendouka-html5-v1";
 
       function defaultProfile() {
-        return { temple: "", name: "", daoName: "", fontSize: 1, defaultItems: NEW_DAY_DEFAULTS.slice() };
+        return {
+          temple: "", name: "", daoName: "", fontSize: 1,
+          defaultItems: NEW_DAY_DEFAULTS.slice(),
+          monthlyReportSitTitles: "shichen", // "shichen" （卯、午、酉、子） | "numbers" (1、2、3、4)
+        };
       }
       function defaultState() {
         return { profile: defaultProfile(), entries: [], reflectionItems: [], snapshots: {}, autoBackups: {} };
@@ -1594,7 +1735,15 @@
           fontSize: typeof p.fontSize === "number" && isFinite(p.fontSize)
             ? Math.min(4, Math.max(0, Math.floor(p.fontSize))) : 1,
           defaultItems: normDefaultItems(p.defaultItems),
+          monthlyReportSitTitles: p.monthlyReportSitTitles === "numbers" ? "numbers" : "shichen",
         };
+      }
+      /** The 月報表 table's four 靜坐 sub-column headers, per the
+          Settings option; anything but "numbers" keeps the
+          original 卯、午、酉、子. */
+      function reportSitTitles() {
+        return state.profile.monthlyReportSitTitles === "numbers"
+          ? ["1", "2", "3", "4"] : ["卯", "午", "酉", "子"];
       }
       /** Items pre-checked when a brand-new day is opened. */
       function newDayDefaults() {
@@ -1874,7 +2023,9 @@
          format, built from the same stored daily entries as the
          奮鬥卡 for the displayed month. Items 10/11/12 display as
          A/B/C here (paper-form convention); the 奮鬥卡 keeps 1-12.
-         Sitting sessions map in entry order to 卯／午／酉／子；
+         Sitting sessions map in entry order to the four sub-columns
+         headed 卯／午／酉／子 by default, or 1／2／3／4 when the
+         Settings option says so (reportSitTitles);
          classics columns follow the paper order 廿字／奮鬥／
          平等／大同／親和／北斗 (CLASSICS indices 0,1,4,5,2,3).
          Always Chinese, in every interface language, like the card.
@@ -1885,7 +2036,7 @@
         var sums = monthChantSums(list);
         var classicCols = [0, 1, 4, 5, 2, 3];
         var classicHeads = ["廿字", "奮鬥", "平等", "大同", "親和", "北斗"];
-        var sitHeads = ["卯", "午", "酉", "子"];
+        var sitHeads = reportSitTitles();
         function itemLabel(n) { return n <= 9 ? String(n) : "ABC".charAt(n - 10); }
         function cell(v) { return v === null || v === undefined || v === 0 ? "" : fmtNum(v); }
         var sitTotals = [0, 1, 2, 3].map(function (i) {
@@ -2103,6 +2254,7 @@
         pdfError: false,
         profileSaved: false,
         langOpen: false,
+        updateNotice: null,         // null | ["v30", "v31", …] versions to list
         settingsError: null,
         confirmSlot: null,
         confirmReflRemove: null,
@@ -2410,6 +2562,19 @@
           (ui.profileSaved ? '<span class="saved-note">' + esc(t("saved")) + '</span>' : "") + "</div>";
         h += "</div>";
 
+        /* 月報表靜坐標題 */
+        var sitTitles = p.monthlyReportSitTitles === "numbers" ? "numbers" : "shichen";
+        h += '<div class="card"><h2 class="font-display">' + esc(t("sitTitlesTitle")) + '</h2>' +
+          '<p class="hint">' + esc(t("sitTitlesHint")) + '</p>' +
+          '<div class="defitem-list" role="radiogroup" aria-label="' + esc(t("sitTitlesTitle")) + '">';
+        [["shichen", t("sitTitlesShichen")], ["numbers", t("sitTitlesNumbers")]].forEach(function (opt) {
+          var on = sitTitles === opt[0];
+          h += '<label class="item-row' + (on ? " checked" : "") + '">' +
+            '<input type="radio" name="report-sit-titles" value="' + opt[0] + '" aria-label="' + esc(opt[1]) + '"' + (on ? " checked" : "") + " />" +
+            '<span class="nm">' + esc(opt[1]) + "</span></label>";
+        });
+        h += "</div></div>";
+
         /* 預設奮鬥項目 */
         var defItems = Array.isArray(p.defaultItems) ? p.defaultItems : NEW_DAY_DEFAULTS;
         h += '<div class="card"><h2 class="font-display">' + esc(t("defItemsTitle")) + '</h2>' +
@@ -2492,6 +2657,20 @@
           h += "</ul>" +
             '<p class="hint">' + esc(t("restoreHint")) + '</p>';
         }
+        h += "</div>";
+
+        /* 更新記錄 — the full changelog history, grouped by release
+           date with the latest date at the top, in the current
+           language, from the same CHANGELOG data the update notice
+           uses. Entries accumulate across versions; same-day
+           releases share one date heading, and no version number
+           is shown. */
+        h += '<div class="card" id="update-history"><h2 class="font-display">' + esc(t("updateHistoryTitle")) + "</h2>";
+        changelogGroups().forEach(function (group) {
+          h += '<h3 class="update-date">' + esc(group.date) + '</h3><ul class="update-list">';
+          changelogGroupLines(group).forEach(function (line) { h += "<li>" + esc(line) + "</li>"; });
+          h += "</ul>";
+        });
         h += "</div>";
 
         /* 仙佛聖誕一覽 — Chinese languages only */
@@ -3017,6 +3196,87 @@
         return h;
       }
 
+      /* ---- update notice ---- */
+      function versionNumber(v) {
+        var m = String(v == null ? "" : v).match(/\d+/);
+        return m ? Number(m[0]) : NaN;
+      }
+      function checkUpdateNotice() {
+        var stored;
+        try { stored = localStorage.getItem(SEEN_VERSION_KEY); } catch (err) { return; }
+        if (stored === APP_VERSION) return;
+        var storedNum = versionNumber(stored);
+        var currentNum = versionNumber(APP_VERSION);
+        var versions = Object.keys(CHANGELOG).filter(function (v) {
+          var n = versionNumber(v);
+          return !isNaN(n) &&
+            (isNaN(storedNum) || n > storedNum) &&
+            (isNaN(currentNum) || n <= currentNum);
+        }).sort(function (a, b) { return versionNumber(a) - versionNumber(b); });
+        try { localStorage.setItem(SEEN_VERSION_KEY, APP_VERSION); } catch (err) { /* ignore */ }
+        /* Brand-new user (nothing stored): the version is saved
+           above and no notice is shown. */
+        if (stored !== null && versions.length > 0) {
+          ui.updateNotice = versions;
+          render();
+        }
+      }
+      /* Wait until any service-worker auto-reload has settled
+         before checking: the service-worker script at the end of
+         this file dispatches "fendouka-sw-update-settled" once
+         its update check finishes with no reload on the way
+         (if a new worker takes over, the page reloads first and
+         the check runs on the new version instead). Where no
+         service worker can run, check right away; the long
+         timeout is only a fallback so the notice still appears
+         if the settled signal never arrives. */
+      function scheduleUpdateNotice() {
+        var swEligible = "serviceWorker" in navigator &&
+          (window.location.protocol === "https:" ||
+           window.location.hostname === "localhost" ||
+           window.location.hostname === "127.0.0.1");
+        if (!swEligible || window.__fendoukaSwUpdateSettled) {
+          setTimeout(checkUpdateNotice, 0);
+          return;
+        }
+        var done = false;
+        function go() {
+          if (done) return;
+          done = true;
+          checkUpdateNotice();
+        }
+        window.addEventListener("fendouka-sw-update-settled", go);
+        setTimeout(go, 15000);
+      }
+      function updateNoticeHtml() {
+        if (!ui.updateNotice || ui.updateNotice.length === 0) return "";
+        /* Date-based display: changes since the user's last version,
+           grouped by release date, latest date first; the title
+           shows that latest date (e.g. "2026-12-09 有新內容").
+           The version number stays internal and is never shown. */
+        var groups = changelogGroups(ui.updateNotice);
+        if (groups.length === 0) return "";
+        var latestDate = groups[0].date;
+        var title = curLang === "en"
+          ? t("updateTitle") + " — " + latestDate
+          : latestDate + " " + t("updateTitle");
+        var h = '<div class="update-notice screen-only">' +
+          '<section class="update-card" role="dialog" aria-modal="false" aria-labelledby="update-notice-title">';
+        h += '<h2 id="update-notice-title" class="update-title">' +
+          esc(title) + "</h2>";
+        h += '<div class="update-body">';
+        groups.forEach(function (group) {
+          h += '<h3 class="update-date">' + esc(group.date) + '</h3><ul class="update-list">';
+          changelogGroupLines(group).forEach(function (line) { h += "<li>" + esc(line) + "</li>"; });
+          h += "</ul>";
+        });
+        h += "</div>";
+        h += '<button type="button" class="btn-accent update-ok" data-act="update-dismiss">' +
+          esc(t("updateOk")) + "</button>";
+        h += "</section></div>";
+        return h;
+      }
+
       function render() {
         applyFontScale();
         document.documentElement.lang = curLang === "en" ? "en" : curLang;
@@ -3092,6 +3352,7 @@
         else if (ui.view === "report") h += reportViewHtml();
         else if (ui.view === "settings") h += settingsHtml();
         h += "</main></div>";
+        h += updateNoticeHtml();
 
         app.innerHTML = h;
         printRoot.innerHTML = reportFormatHtml(ui.reportY, ui.reportM);
@@ -3128,6 +3389,21 @@
             persist();
             var row = cb.closest(".item-row");
             if (row) row.classList.toggle("checked", cb.checked);
+          });
+        });
+        document.querySelectorAll('input[name="report-sit-titles"]').forEach(function (rb) {
+          rb.addEventListener("change", function () {
+            if (!rb.checked) return;
+            state.profile.monthlyReportSitTitles = rb.value === "numbers" ? "numbers" : "shichen";
+            persist();
+            document.querySelectorAll('input[name="report-sit-titles"]').forEach(function (other) {
+              var row = other.closest(".item-row");
+              if (row) row.classList.toggle("checked", other.checked);
+            });
+            /* Keep the print copy in step without a re-render, so
+               focus and scroll position in Settings survive. */
+            var printRoot = el("print-root");
+            if (printRoot) printRoot.innerHTML = reportFormatHtml(ui.reportY, ui.reportM);
           });
         });
       }
@@ -3327,6 +3603,10 @@
             try { localStorage.setItem(NOTICE_KEY, "1"); } catch (err) { /* ignore */ }
             render();
             break;
+          case "update-dismiss":
+            ui.updateNotice = null;
+            render();
+            break;
           case "goto-report": {
             var gt = todayLocal();
             var gprev = new Date(gt.y, gt.m - 2, 1);
@@ -3505,6 +3785,7 @@
           storageOk = false;
         }
         render();
+        scheduleUpdateNotice();
       })();
     </script>
     <script>
@@ -3520,12 +3801,53 @@
       // is open, so it cannot interrupt data entry; with no network
       // the update check simply fails and the cached version opens
       // as usual (offline fallback stays).
+      //
+      // Update notice: once the check has settled with no reload on
+      // the way, signal "fendouka-sw-update-settled" so the app can
+      // show its what's-new notice (scheduleUpdateNotice above). If
+      // a new worker is installing or waiting and this page already
+      // had a controller, the signal waits: taking over reloads the
+      // page first, and the notice then shows on the new version.
       if ("serviceWorker" in navigator &&
           (window.location.protocol === "https:" ||
            window.location.hostname === "localhost" ||
            window.location.hostname === "127.0.0.1")) {
         var hadController = !!navigator.serviceWorker.controller;
         var swReloaded = false;
+        var swSettled = false;
+        var swUpdatePending = false;
+        var swSettleTimer = null;
+        var watchedWorkers = [];
+        function settleSwUpdateCheck() {
+          if (swSettled) return;
+          swSettled = true;
+          window.__fendoukaSwUpdateSettled = true;
+          window.dispatchEvent(new Event("fendouka-sw-update-settled"));
+        }
+        function settleSwUpdateCheckSoon() {
+          // A new worker is ready; give its takeover (and the
+          // reload it triggers) a moment before settling, in case
+          // no reload follows after all.
+          if (swSettleTimer !== null) return;
+          swSettleTimer = setTimeout(settleSwUpdateCheck, 3000);
+        }
+        function watchSwWorker(worker) {
+          if (!worker || watchedWorkers.indexOf(worker) >= 0) return;
+          watchedWorkers.push(worker);
+          if (hadController) swUpdatePending = true;
+          worker.addEventListener("statechange", function () {
+            if (worker.state === "redundant") {
+              settleSwUpdateCheck();
+            } else if (worker.state === "installed" || worker.state === "activated") {
+              if (hadController) settleSwUpdateCheckSoon();
+              else settleSwUpdateCheck();
+            }
+          });
+          if (worker.state === "redundant") settleSwUpdateCheck();
+          else if ((worker.state === "installed" || worker.state === "activated") && hadController) {
+            settleSwUpdateCheckSoon();
+          }
+        }
         navigator.serviceWorker.addEventListener("controllerchange", function () {
           // First install claiming the page is not an update.
           if (!hadController || swReloaded) return;
@@ -3534,9 +3856,20 @@
         });
         window.addEventListener("load", function () {
           navigator.serviceWorker.register("sw.js").then(function (registration) {
-            return registration.update();
+            registration.addEventListener("updatefound", function () {
+              watchSwWorker(registration.installing);
+            });
+            watchSwWorker(registration.installing);
+            watchSwWorker(registration.waiting);
+            return registration.update().then(function () {
+              watchSwWorker(registration.installing);
+              watchSwWorker(registration.waiting);
+              if (!swUpdatePending) settleSwUpdateCheck();
+            });
           }).catch(function () {
             /* no service worker / offline — the app still works */
+            if (swUpdatePending) settleSwUpdateCheckSoon();
+            else settleSwUpdateCheck();
           });
         });
       }
