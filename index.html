@@ -315,7 +315,7 @@
       .cell.filled { border-color: var(--border); background: var(--surface); }
       .cell.today { border: 2px solid var(--accent); background: var(--surface); }
       .cell.fahui { background: var(--fahui-bg); border-color: color-mix(in srgb, var(--fahui-bg) 55%, var(--dim)); }
-      .cell.fahui.today { background: var(--fahui-bg); }
+      .cell.fahui.today { background: var(--fahui-bg); border-color: var(--accent); }
       .cell.fahui .dnum { color: var(--text); }
       .cell.fahui .lunar { color: var(--fahui-dim); }
       .cell .dnum { font-size: 1rem; font-weight: 600; line-height: 1; color: var(--dim); }
@@ -344,7 +344,7 @@
       }
       .dayrow.today { border: 2px solid var(--accent); }
       .dayrow.fahui { background: var(--fahui-bg); border-color: color-mix(in srgb, var(--fahui-bg) 55%, var(--dim)); }
-      .dayrow.fahui.today { background: var(--fahui-bg); }
+      .dayrow.fahui.today { background: var(--fahui-bg); border-color: var(--accent); }
       .dayrow.fahui .d1 span, .dayrow.fahui .d2 { color: var(--fahui-dim); }
       .dayrow.fahui:active { background: color-mix(in srgb, var(--accent) 10%, var(--fahui-bg)); border-color: var(--accent); }
       .dayrow:active { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); border-color: var(--accent); }
@@ -836,7 +836,7 @@
          and the seen version never saved — on a page that is
          about to reload into the new version.
          ================================================================ */
-      var APP_VERSION = "v32";
+      var APP_VERSION = "v33";
       var SEEN_VERSION_KEY = "xin-fendouka-html5-seen-version";
       var CHANGELOG = {
         "v30": {
@@ -879,6 +879,18 @@
           ],
           "en": [
             "The top red bar now has quick text-size buttons — 中, 大 and 大+ — tap to resize instantly.",
+          ],
+        },
+        "v33": {
+          date: "2026-12-10",
+          "zh-Hant": [
+            "修正法會日當天紅框消失的問題：法會日若是當天，現在會同時顯示淺棕底色與紅色框線。",
+          ],
+          "zh-Hans": [
+            "修正法会日当天红框消失的问题：法会日若是当天，现在会同时显示浅棕底色与红色框线。",
+          ],
+          "en": [
+            "Fixed the missing red today outline on 法會 days: when a 法會 day is today, it now shows both the tan background and the red border.",
           ],
         },
       };
