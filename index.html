@@ -466,6 +466,7 @@
       .btn-share { display: inline-flex; align-items: center; gap: 0.5rem; }
       .btn-share svg { width: 1.3rem; height: 1.3rem; flex-shrink: 0; }
       .pp-share-note { margin-top: 0.75rem; border: 1px solid var(--gold); border-radius: 0.5rem; background: color-mix(in srgb, var(--gold) 10%, transparent); padding: 0.625rem 0.75rem; font-size: 0.875rem; line-height: 1.5; }
+      .pdf-ready { margin-top: 0.75rem; }
       .pp-cardwrap { overflow-x: auto; padding: 0 0.5rem 1.5rem; }
       .pp-cardwrap > div { margin: 0 auto; min-width: 1060px; max-width: 72rem; }
       .pp-cardwrap--table > div { min-width: 760px; max-width: 760px; }
@@ -646,7 +647,7 @@
       .pc-val { font-size: 20px; font-weight: 700; }
       .pc-temple { font-size: 17px; }
       .pc-dh { padding: 4px 0; font-size: 16px; font-weight: 700; line-height: 1.25; }
-      .pc-vv { height: 148px; vertical-align: top; }
+      .pc-table td.pc-vv { height: 148px; vertical-align: top; }
       .pc-items { font-weight: 700; text-align: center; padding-top: 6px; }
       .pc-items.f0 { font-size: 19px; line-height: 1.9; }
       .pc-items.f1 { font-size: 17px; line-height: 1.55; }
@@ -676,9 +677,68 @@
       .mr-legend { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; font-size: 13px; line-height: 1.8; }
       .mr-legend p { margin: 0; text-align: left; }
 
+      /* ---- notes report （筆記）: private paper-style sheet.
+         Its own 字體大小 setting sets the sheet's font-size in px
+         (inline), and everything inside is in em, so the whole
+         sheet rescales together — independent of the app-wide
+         字體大小 (rem) and of the fixed-px card/table. ---- */
+      .notes-privacy { line-height: 1.6; }
+      .notes-controls {
+        margin-top: 0.75rem; display: flex; flex-wrap: wrap;
+        align-items: flex-end; gap: 0.75rem 1.25rem;
+      }
+      .notes-ctl > span { display: block; font-size: 0.875rem; color: var(--dim); margin-bottom: 0.25rem; }
+      .notes-ctl .seg { background: var(--surface); }
+      .notes-scroll { margin-top: 0.75rem; border: 1px solid var(--border); border-radius: 0.5rem; overflow: hidden; }
+      .notes-report {
+        background: #fff; color: #000; padding: 22px 24px;
+        font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+        line-height: 1.6;
+      }
+      .notes-title { text-align: center; font-size: 1.4em; font-weight: 900; letter-spacing: 0.06em; margin: 0; padding-bottom: 0.3em; }
+      .notes-who { display: flex; flex-wrap: wrap; gap: 0.2em 1.8em; font-size: 0.95em; margin: 0 0 0.4em; }
+      .notes-sec-head {
+        font-size: 1.15em; font-weight: 700; margin: 1.1em 0 0.5em;
+        padding-bottom: 0.25em; border-bottom: 2px solid #171717;
+        break-after: avoid;
+      }
+      .notes-sec-head .notes-count { font-size: 0.78em; font-weight: 400; color: #555; margin-left: 0.6em; }
+      .notes-row {
+        display: flex; gap: 1em; padding: 0.45em 0;
+        border-bottom: 1px dotted #c9c9c9; break-inside: avoid;
+      }
+      .notes-date { flex: 0 0 7.4em; font-weight: 700; white-space: nowrap; }
+      .notes-title .notes-title-monthly { white-space: nowrap; }
+      .notes-text { flex: 1; min-width: 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+      .notes-prompt {
+        margin: 1em 0 0; padding: 0.35em 0.6em; font-weight: 700; font-size: 1.02em;
+        background: #f7f1e3; break-after: avoid;
+      }
+      .notes-prompt .notes-count { font-size: 0.8em; font-weight: 400; color: #555; margin-left: 0.6em; }
+      .notes-day { padding: 0.55em 0; border-bottom: 1px dotted #c9c9c9; break-inside: avoid; }
+      .notes-day-head { font-weight: 700; margin: 0 0 0.2em; }
+      .notes-day-line { margin: 0.15em 0 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.65; }
+      .notes-day-line b { font-weight: 700; }
+      .notes-empty { color: #555; padding: 0.5em 0; margin: 0; }
+      .notes-foot {
+        margin-top: 1.4em; padding-top: 0.5em; border-top: 1px solid #ccc;
+        font-size: 0.85em; color: #555;
+      }
+      .pp-cardwrap--notes > div { min-width: 0; width: 100%; max-width: 760px; }
+
+      /* ---- notes scope dialog （只簡要事蹟／只察覺反省筆記／兩者都） ---- */
+      .scope-options { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
+      .scope-opt {
+        width: 100%; text-align: left; border: 1px solid var(--border);
+        background: var(--surface); border-radius: 0.5rem;
+        padding: 0.75rem 1rem; font-size: 1rem; font-weight: 600;
+      }
+      .scope-opt:active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
       /* ---- print: only the selected report format prints ---- */
       .print-card { page: card-page; }
       .monthly-report { page: table-page; }
+      .notes-report { page: notes-page; }
       .print-only { display: none; }
       @media print {
         :root { font-size: 16px !important; }
@@ -686,11 +746,16 @@
         .print-only { display: block !important; }
         html, body { height: auto !important; background: #fff !important; }
         .print-card, .monthly-report { break-inside: avoid; }
+        /* The notes sheet flows over as many A4 portrait pages as
+           it needs; rows and day blocks stay whole. */
+        .notes-report { break-inside: auto; }
         .pp-cardwrap, .table-scroll, .card-scroll { overflow: visible; padding: 0; }
         .pp-cardwrap--table > div { min-width: 0; width: 100%; }
+        .pp-cardwrap--notes > div { min-width: 0; width: 100%; max-width: none; }
         @page { size: A4 landscape; margin: 8mm; }
         @page card-page { size: A4 landscape; margin: 8mm; }
         @page table-page { size: A4 portrait; margin: 8mm; }
+        @page notes-page { size: A4 portrait; margin: 12mm; }
       }
     </style>
   </head>
@@ -811,6 +876,26 @@
       function noticeDismissed() {
         try { return !!localStorage.getItem(NOTICE_KEY); } catch (err) { return false; }
       }
+      /* 筆記 report text size: its own per-device setting, separate
+         from the app-wide 字體大小 (profile.fontSize), kept in its
+         own localStorage key like the language so backups and the
+         profile shape are untouched. Index into NOTES_FONT_LEVELS;
+         default 1 （中）. */
+      var NOTES_FONT_KEY = "xin-fendouka-html5-notes-font";
+      var NOTES_FONT_LEVELS = [14, 16, 18, 21]; // px: 小 / 中 / 大 / 特大
+      function loadNotesFont() {
+        try {
+          var raw = localStorage.getItem(NOTES_FONT_KEY);
+          if (raw !== null) {
+            var v = Number(raw);
+            if (isFinite(v) && Math.floor(v) === v && v >= 0 && v < NOTES_FONT_LEVELS.length) return v;
+          }
+        } catch (err) { /* storage unavailable: default */ }
+        return 1;
+      }
+      function saveNotesFont(level) {
+        try { localStorage.setItem(NOTES_FONT_KEY, String(level)); } catch (err) { /* ignore */ }
+      }
 
       /* ================================================================
          App version + update notice. On each release: bump
@@ -836,7 +921,7 @@
          and the seen version never saved — on a page that is
          about to reload into the new version.
          ================================================================ */
-      var APP_VERSION = "v33";
+      var APP_VERSION = "v34";
       var SEEN_VERSION_KEY = "xin-fendouka-html5-seen-version";
       var CHANGELOG = {
         "v30": {
@@ -891,6 +976,24 @@
           ],
           "en": [
             "Fixed the missing red today outline on 法會 days: when a 法會 day is today, it now shows both the tan background and the red border.",
+          ],
+        },
+        "v34": {
+          date: "2026-12-19",
+          "zh-Hant": [
+            "月報表新增第三種格式『筆記』：簡要事蹟／備註依日期列出，察覺反省筆記可依題目分組或依日期查看；分享／列印可選範圍，也可匯出文字檔，並有專屬字體大小（小／中／大／特大）。筆記只留在自己的裝置，App 不會送出去。",
+            "奮鬥卡每天的欄位改為靠上對齊。",
+            "修復分享：按分享直接跳出選 App 畫面，可分享到 LINE 等 App。",
+          ],
+          "zh-Hans": [
+            "月报表新增第三种格式『笔记』：简要事迹／备注依日期列出，察觉反省笔记可依题目分组或依日期查看；分享／列印可选范围，也可导出文字档，并有专属字体大小（小／中／大／特大）。笔记只留在自己的装置，App 不会送出去。",
+            "奋斗卡每天的栏位改为靠上对齐。",
+            "修复分享：按分享直接跳出选 App 画面，可分享到 LINE 等 App。",
+          ],
+          "en": [
+            "The monthly report gains a third format, Notes: Brief Deeds / Notes listed by date, Reflection Notes grouped by prompt or by date; print/share with a selectable scope, text export, and its own font size (S/M/L/XL). Notes stay on your device; the app never sends them out.",
+            "The 奮鬥卡 day cells are now top-aligned.",
+            "Fixed sharing: tapping Share now opens the app chooser directly, so you can share to LINE and other apps.",
           ],
         },
       };
@@ -972,6 +1075,13 @@
         "zh-Hans": ["小", "标准", "大", "特大", "超大"],
         "en": ["Small", "Standard", "Large", "Extra Large", "Huge"],
       };
+      /* 筆記 report text-size labels （小／中／大／特大）, matching
+         NOTES_FONT_LEVELS. */
+      var NOTES_FONT_LABELS_I18N = {
+        "zh-Hant": ["小", "中", "大", "特大"],
+        "zh-Hans": ["小", "中", "大", "特大"],
+        "en": ["Small", "Medium", "Large", "Extra Large"],
+      };
 
       var STR = {
         "zh-Hant": {
@@ -995,7 +1105,25 @@
           legendDayTotal: " · 金字：當日誥數合計",
           notFilled: "尚未填寫", onlyCounts: "（僅誥數／備註）",
           reportAria: "月報表", yearLabel: "年份", monthLabel: "月份", reportYear: "報表年份", reportMonth: "報表月份",
-          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奮鬥卡", formatTable: "月報表",
+          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奮鬥卡", formatTable: "月報表", formatNotes: "筆記",
+          btnExportText: "匯出文字檔",
+          notesPrivacy: "筆記是私人的，預設只給自己看，不會自動併進奮鬥卡／月報表的 PDF，留在你的裝置裡。要不要分享、分享哪一部分，由你決定。本 App 不會做 AI 摘要，也不會把筆記送到任何地方；匯出文字檔後，要不要上傳給你選的 AI 做摘要，由你決定。",
+          notesFontTitle: "筆記字體大小", notesGroupTitle: "反省筆記排列",
+          notesGroupPrompt: "依題目分組", notesGroupDate: "依日期",
+          scopeTitlePrint: "選擇要列印的範圍", scopeTitleShare: "選擇要分享的範圍", scopeTitleExport: "選擇要匯出的範圍",
+          scopeDeeds: "只簡要事蹟", scopeReflection: "只察覺反省筆記", scopeBoth: "兩者都",
+          notesTitlePrefix: "天帝教同奮", notesMonthly: "筆記月報", notesWhoTemple: "所屬教院",
+          notesSecDeeds: "簡要事蹟／備註", notesSecReflection: "察覺反省筆記",
+          notesDailyReflection: "每日反省", notesOtherAnswers: "其他反省作答",
+          notesCountDeeds: "共 {n} 天有備註", notesCountReflection: "共 {n} 天有反省筆記",
+          notesCountAnswers: "共 {n} 天作答", notesCountDays: "共 {n} 天",
+          notesEmptyDeeds: "本月尚無簡要事蹟／備註。", notesEmptyReflection: "本月尚無察覺反省筆記。",
+          notesNoPrompts: "尚未設定固定反省項目（可在「設定」新增）。",
+          notesPromptNoAnswers: "本月尚無作答。",
+          notesFooter: "空白的日子不列出。",
+          reportNoteNotes: "下方為筆記預覽。按上方「列印」或「分享」會先選範圍（只簡要事蹟／只察覺反省筆記／兩者都），再開啟列印版頁面或分享 PDF（直式 A4）；「匯出文字檔」會下載一份乾淨的純文字版。",
+          ppTitleSuffixNotes: "筆記・列印版",
+          ppDescNotes: "按分享圖示的「分享 PDF」會產生這個月的筆記 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這份筆記（在 App 內直接按列印可能不會有反應）。",
           statFilledDays: "已填天數", statHuang: "皇誥總數", statBao: "寶誥總數", statTotal: "誥數總計",
           tallyClassics: "經典誦持（本月合計）", classicUnit: "本",
           sittingLineA: "靜坐：本月合計", sittingLineB: "分鐘 · 有靜坐天數", sittingLineC: "天",
@@ -1006,6 +1134,7 @@
           ppDesc: "按分享圖示的「分享 PDF」會產生這個月的奮鬥卡 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張卡（在 App 內直接按列印可能不會有反應）。",
           ppDescTable: "按分享圖示的「分享 PDF」會產生這個月的月報表 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張表（在 App 內直接按列印可能不會有反應）。",
           ppShare: "分享 PDF", ppBusy: "產生 PDF 中…", ppPrint: "以瀏覽器列印本頁",
+          ppReadyShare: "PDF 已備好，點此分享",
           ppNoteA: "這個環境無法直接開啟系統分享選單，已改為下載 PDF 檔案「", ppNoteB: "」。請到「下載」資料夾（或檔案 App）對該檔案按「分享」，就能開啟系統分享選單傳送。",
           ppError: "PDF 產生失敗，請改用「以瀏覽器列印本頁」列印，或再試一次。",
           slotToday: "當日初始快照", slotYesterday: "昨日最終快照", slotUndo: "最近儲存前快照（復原用）",
@@ -1083,7 +1212,25 @@
           legendDayTotal: " · 金字：当日诰数合计",
           notFilled: "尚未填写", onlyCounts: "（仅诰数／备注）",
           reportAria: "月报表", yearLabel: "年份", monthLabel: "月份", reportYear: "报表年份", reportMonth: "报表月份",
-          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奋斗卡", formatTable: "月报表",
+          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奋斗卡", formatTable: "月报表", formatNotes: "笔记",
+          btnExportText: "汇出文字档",
+          notesPrivacy: "笔记是私人的，预设只给自己看，不会自动并进奋斗卡／月报表的 PDF，留在你的装置里。要不要分享、分享哪一部分，由你决定。本 App 不会做 AI 摘要，也不会把笔记送到任何地方；汇出文字档后，要不要上传给你选的 AI 做摘要，由你决定。",
+          notesFontTitle: "笔记字体大小", notesGroupTitle: "反省笔记排列",
+          notesGroupPrompt: "依题目分组", notesGroupDate: "依日期",
+          scopeTitlePrint: "选择要列印的范围", scopeTitleShare: "选择要分享的范围", scopeTitleExport: "选择要汇出的范围",
+          scopeDeeds: "只简要事迹", scopeReflection: "只察觉反省笔记", scopeBoth: "两者都",
+          notesTitlePrefix: "天帝教同奋", notesMonthly: "笔记月报", notesWhoTemple: "所属教院",
+          notesSecDeeds: "简要事迹／备注", notesSecReflection: "察觉反省笔记",
+          notesDailyReflection: "每日反省", notesOtherAnswers: "其他反省作答",
+          notesCountDeeds: "共 {n} 天有备注", notesCountReflection: "共 {n} 天有反省笔记",
+          notesCountAnswers: "共 {n} 天作答", notesCountDays: "共 {n} 天",
+          notesEmptyDeeds: "本月尚无简要事迹／备注。", notesEmptyReflection: "本月尚无察觉反省笔记。",
+          notesNoPrompts: "尚未设定固定反省项目（可在「设定」新增）。",
+          notesPromptNoAnswers: "本月尚无作答。",
+          notesFooter: "空白的日子不列出。",
+          reportNoteNotes: "下方为笔记预览。按上方「列印」或「分享」会先选范围（只简要事迹／只察觉反省笔记／两者都），再开启列印版页面或分享 PDF（直式 A4）；「汇出文字档」会下载一份干净的纯文字版。",
+          ppTitleSuffixNotes: "笔记・列印版",
+          ppDescNotes: "按分享图示的「分享 PDF」会产生这个月的笔记 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这份笔记（在 App 内直接按列印可能不会有反应）。",
           statFilledDays: "已填天数", statHuang: "皇诰总数", statBao: "宝诰总数", statTotal: "诰数总计",
           tallyClassics: "经典诵持（本月合计）", classicUnit: "本",
           sittingLineA: "静坐：本月合计", sittingLineB: "分钟 · 有静坐天数", sittingLineC: "天",
@@ -1094,6 +1241,7 @@
           ppDesc: "按分享图示的「分享 PDF」会产生这个月的奋斗卡 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张卡（在 App 内直接按列印可能不会有反应）。",
           ppDescTable: "按分享图示的「分享 PDF」会产生这个月的月报表 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张表（在 App 内直接按列印可能不会有反应）。",
           ppShare: "分享 PDF", ppBusy: "产生 PDF 中…", ppPrint: "以浏览器列印本页",
+          ppReadyShare: "PDF 已备好，点此分享",
           ppNoteA: "这个环境无法直接开启系统分享选单，已改为下载 PDF 档案「", ppNoteB: "」。请到「下载」资料夹（或档案 App）对该档案按「分享」，就能开启系统分享选单传送。",
           ppError: "PDF 产生失败，请改用「以浏览器列印本页」列印，或再试一次。",
           slotToday: "当日初始快照", slotYesterday: "昨日最终快照", slotUndo: "最近储存前快照（复原用）",
@@ -1171,7 +1319,25 @@
           legendDayTotal: " · Gold number: day's chanting total",
           notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
           reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
-          monthOpt: "", btnPrint: "Print", btnShare: "Share", formatCard: "奮鬥卡", formatTable: "月報表",
+          monthOpt: "", btnPrint: "Print", btnShare: "Share", formatCard: "奮鬥卡", formatTable: "月報表", formatNotes: "Notes",
+          btnExportText: "Export Text File",
+          notesPrivacy: "Notes are private: by default they are for your eyes only, are never added to the 奮鬥卡 / 月報表 PDF automatically, and stay on your device. Whether to share, and which part, is up to you. This app does no AI summary and never sends your notes anywhere; after exporting the text file, whether to upload it to an AI of your choosing for a summary is your decision.",
+          notesFontTitle: "Notes Text Size", notesGroupTitle: "Reflection Order",
+          notesGroupPrompt: "By Prompt", notesGroupDate: "By Date",
+          scopeTitlePrint: "Choose what to print", scopeTitleShare: "Choose what to share", scopeTitleExport: "Choose what to export",
+          scopeDeeds: "Brief deeds only", scopeReflection: "Reflection notes only", scopeBoth: "Both",
+          notesTitlePrefix: "天帝教同奮", notesMonthly: "Notes Monthly Report", notesWhoTemple: "Temple",
+          notesSecDeeds: "Brief Deeds / Notes", notesSecReflection: "Reflection Notes",
+          notesDailyReflection: "Daily Reflection", notesOtherAnswers: "Other Reflection Answers",
+          notesCountDeeds: "{n} days with notes", notesCountReflection: "{n} days with reflection notes",
+          notesCountAnswers: "{n} days answered", notesCountDays: "{n} days",
+          notesEmptyDeeds: "No brief deeds / notes this month.", notesEmptyReflection: "No reflection notes this month.",
+          notesNoPrompts: "No fixed reflection items yet (add them in Settings).",
+          notesPromptNoAnswers: "No answers this month.",
+          notesFooter: "Days with nothing written are omitted.",
+          reportNoteNotes: "Below is a preview of your notes. “Print” and “Share” above first ask what to include (brief deeds only / reflection notes only / both), then open the print page or share a PDF (A4 portrait); “Export Text File” downloads a clean plain-text version.",
+          ppTitleSuffixNotes: "Notes · Print version",
+          ppDescNotes: "“Share PDF” creates this month's notes as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the notes below will print. (Printing directly inside an app may not respond.)",
           statFilledDays: "Days logged", statHuang: "Imperial Gao total", statBao: "Precious Gao total", statTotal: "Chanting total",
           tallyClassics: "Classics chanted (month total)", classicUnit: "vol.",
           sittingLineA: "Sitting meditation: month total", sittingLineB: "minutes · days with meditation", sittingLineC: "",
@@ -1182,6 +1348,7 @@
           ppDesc: "“Share PDF” creates this month's Mobile Striving Card as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the card below will print. (Printing directly inside an app may not respond.)",
           ppDescTable: "“Share PDF” creates this month’s 月報表 as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the table below will print. (Printing directly inside an app may not respond.)",
           ppShare: "Share PDF", ppBusy: "Creating PDF…", ppPrint: "Print this page in the browser",
+          ppReadyShare: "PDF ready — tap to share",
           ppNoteA: "The system share menu cannot be opened here, so the PDF file “", ppNoteB: "” was downloaded instead. Open it in your Downloads folder (or Files app) and tap “Share” to send it.",
           ppError: "The PDF could not be created. Please use “Print this page in the browser” instead, or try again.",
           slotToday: "Start-of-day snapshot", slotYesterday: "End-of-yesterday snapshot", slotUndo: "Pre-save snapshot (for undo)",
@@ -2139,8 +2306,255 @@
           "</div>";
       }
 
+      /* ------------------------------------------------------------
+         Notes report （筆記） — the third, private format. Built only
+         from the displayed month's real entries: 簡要事蹟／備註
+         (entry.note) by date, and 察覺反省筆記 grouped by reflection
+         prompt (entry.reflectionAnswers) plus the daily free
+         reflection (entry.reflectionNote), or all reflection
+         content by date. Empty days are omitted. Notes are never
+         part of the 奮鬥卡／月報表 output — this sheet is rendered
+         only when the 筆記 format (or its print page) is chosen,
+         and print/share/export first ask which scope to include.
+         The sheet's text size is its own per-device setting
+         (NOTES_FONT_LEVELS), applied as the sheet's px font-size.
+         ------------------------------------------------------------ */
+      function notesCountText(key, n) {
+        var s = t(key).replace("{n}", String(n));
+        if (curLang === "en" && n === 1) s = s.replace(" days", " day");
+        return s;
+      }
+      function notesDateLabel(y, m, d) {
+        var dow = new Date(y, m - 1, d).getDay();
+        if (curLang === "en") return MONTHS_EN[m - 1].slice(0, 3) + " " + d + " (" + WEEKDAYS_EN[dow] + ")";
+        var wk = curLang === "zh-Hans" ? "周" : "週";
+        return m + "月" + d + "日（" + wk + WEEKDAYS[dow] + "）";
+      }
+      function notesTitle(y, m) {
+        if (curLang === "en") return t("notesTitlePrefix") + " " + MONTHS_EN[m - 1] + " " + y + " " + t("notesMonthly");
+        return t("notesTitlePrefix") + " " + y + "年" + m + "月 " + t("notesMonthly");
+      }
+      /* Collect the month's notes once, in the shapes both the
+         sheet and the text export render from. */
+      function notesData(y, m) {
+        var list = monthEntries(y, m).slice().sort(function (a, b) {
+          return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+        });
+        function dayOf(e) { return parseIso(e.date).d; }
+        function clean(s) { return typeof s === "string" ? s.trim() : ""; }
+
+        var deeds = [];
+        list.forEach(function (e) {
+          var text = clean(e.note);
+          if (text) deeds.push({ d: dayOf(e), text: text });
+        });
+
+        var knownIds = {};
+        state.reflectionItems.forEach(function (it) { knownIds[String(it.id)] = true; });
+        var groups = state.reflectionItems.map(function (it) {
+          var rows = [];
+          list.forEach(function (e) {
+            var text = clean(e.reflectionAnswers[String(it.id)]);
+            if (text) rows.push({ d: dayOf(e), text: text });
+          });
+          return { label: it.label, rows: rows };
+        });
+        /* Answers whose prompt was later deleted are kept under
+           其他反省作答 rather than silently dropped. */
+        var otherRows = [];
+        list.forEach(function (e) {
+          Object.keys(e.reflectionAnswers).forEach(function (k) {
+            if (knownIds[k]) return;
+            var text = clean(e.reflectionAnswers[k]);
+            if (text) otherRows.push({ d: dayOf(e), text: text });
+          });
+        });
+        otherRows.sort(function (a, b) { return a.d - b.d; });
+        if (otherRows.length > 0) groups.push({ label: t("notesOtherAnswers"), rows: otherRows });
+
+        var daily = [];
+        list.forEach(function (e) {
+          var text = clean(e.reflectionNote);
+          if (text) daily.push({ d: dayOf(e), text: text });
+        });
+
+        /* By-date reflection: each day once, its answers (labelled
+           by prompt) and daily reflection together. */
+        var byDate = [];
+        list.forEach(function (e) {
+          var lines = [];
+          state.reflectionItems.forEach(function (it) {
+            var text = clean(e.reflectionAnswers[String(it.id)]);
+            if (text) lines.push({ label: it.label, text: text });
+          });
+          Object.keys(e.reflectionAnswers).forEach(function (k) {
+            if (knownIds[k]) return;
+            var text = clean(e.reflectionAnswers[k]);
+            if (text) lines.push({ label: t("notesOtherAnswers"), text: text });
+          });
+          var noteText = clean(e.reflectionNote);
+          if (noteText) lines.push({ label: t("notesDailyReflection"), text: noteText });
+          if (lines.length > 0) byDate.push({ d: dayOf(e), lines: lines });
+        });
+
+        return {
+          deeds: deeds,
+          groups: groups,
+          daily: daily,
+          byDate: byDate,
+          hasPrompts: state.reflectionItems.length > 0,
+          reflectionDays: byDate.length,
+        };
+      }
+      function notesSectionHead(num, label, countText) {
+        var prefix = curLang === "en" ? num + ". " : ["", "一、", "二、"][num] || "";
+        return '<h3 class="notes-sec-head">' + esc(prefix + label) +
+          '<span class="notes-count">' + esc(countText) + "</span></h3>";
+      }
+      function notesRowsHtml(y, m, rows) {
+        return rows.map(function (r) {
+          return '<div class="notes-row"><div class="notes-date">' + esc(notesDateLabel(y, m, r.d)) +
+            '</div><div class="notes-text">' + esc(r.text) + "</div></div>";
+        }).join("");
+      }
+      /* scope: "both" | "deeds" | "reflection" — the preview always
+         shows both; print/share/export render the chosen scope. */
+      function notesReportHtml(y, m, scope) {
+        var profile = state.profile;
+        var data = notesData(y, m);
+        var showDeeds = scope !== "reflection";
+        var showReflection = scope !== "deeds";
+        var num = 0;
+        var h = '<div class="notes-report" style="font-size:' + NOTES_FONT_LEVELS[ui.notesFont] + 'px">';
+        var titleMain = curLang === "en"
+          ? t("notesTitlePrefix") + " " + MONTHS_EN[m - 1] + " " + y
+          : t("notesTitlePrefix") + " " + y + "年" + m + "月";
+        h += '<p class="notes-title">' + esc(titleMain) +
+          ' <span class="notes-title-monthly">' + esc(t("notesMonthly")) + "</span></p>";
+        h += '<p class="notes-who"><span>' + esc(t("fName")) + "：" + esc(profile.name) + "</span>" +
+          "<span>" + esc(t("fDao")) + "：" + esc(profile.daoName) + "</span>" +
+          "<span>" + esc(t("notesWhoTemple")) + "：" + esc(profile.temple) + "</span></p>";
+
+        if (showDeeds) {
+          num += 1;
+          h += notesSectionHead(num, t("notesSecDeeds"), notesCountText("notesCountDeeds", data.deeds.length));
+          h += data.deeds.length > 0
+            ? notesRowsHtml(y, m, data.deeds)
+            : '<p class="notes-empty">' + esc(t("notesEmptyDeeds")) + "</p>";
+        }
+        if (showReflection) {
+          num += 1;
+          h += notesSectionHead(num, t("notesSecReflection"), notesCountText("notesCountReflection", data.reflectionDays));
+          if (data.reflectionDays === 0 && !data.hasPrompts) {
+            h += '<p class="notes-empty">' + esc(t("notesEmptyReflection")) + "</p>";
+          } else if (ui.notesGroupMode === "date") {
+            if (data.byDate.length === 0) {
+              h += '<p class="notes-empty">' + esc(t("notesEmptyReflection")) + "</p>";
+            } else {
+              h += data.byDate.map(function (day) {
+                return '<div class="notes-day"><p class="notes-day-head">' + esc(notesDateLabel(y, m, day.d)) + "</p>" +
+                  day.lines.map(function (ln) {
+                    return '<p class="notes-day-line"><b>' + esc(ln.label) + "：</b>" + esc(ln.text) + "</p>";
+                  }).join("") + "</div>";
+              }).join("");
+            }
+          } else {
+            if (!data.hasPrompts) {
+              h += '<p class="notes-empty">' + esc(t("notesNoPrompts")) + "</p>";
+            }
+            data.groups.forEach(function (g) {
+              h += '<p class="notes-prompt">' + esc(g.label) +
+                '<span class="notes-count">' + esc(notesCountText("notesCountAnswers", g.rows.length)) + "</span></p>";
+              h += g.rows.length > 0
+                ? notesRowsHtml(y, m, g.rows)
+                : '<p class="notes-empty">' + esc(t("notesPromptNoAnswers")) + "</p>";
+            });
+            h += '<p class="notes-prompt">' + esc(t("notesDailyReflection")) +
+              '<span class="notes-count">' + esc(notesCountText("notesCountDays", data.daily.length)) + "</span></p>";
+            h += data.daily.length > 0
+              ? notesRowsHtml(y, m, data.daily)
+              : '<p class="notes-empty">' + esc(t("notesPromptNoAnswers")) + "</p>";
+          }
+        }
+        h += '<p class="notes-foot">' + esc(t("notesFooter")) + "</p>";
+        h += "</div>";
+        return h;
+      }
+      /* Clean plain-text version of the same report and scope, for
+         keeping, copying, or uploading to an AI of the user's own
+         choosing. The app itself does no AI summary and sends
+         nothing anywhere — this only downloads a file. */
+      function notesText(y, m, scope) {
+        var profile = state.profile;
+        var data = notesData(y, m);
+        var showDeeds = scope !== "reflection";
+        var showReflection = scope !== "deeds";
+        var num = 0;
+        var lines = [];
+        function head(label, countText) {
+          num += 1;
+          var prefix = curLang === "en" ? num + ". " : ["", "一、", "二、"][num] || "";
+          lines.push(prefix + label + "（" + countText + "）");
+          lines.push("");
+        }
+        function rows(list) {
+          list.forEach(function (r) {
+            lines.push(notesDateLabel(y, m, r.d));
+            lines.push(r.text);
+            lines.push("");
+          });
+        }
+        lines.push(notesTitle(y, m));
+        lines.push(t("fName") + "：" + profile.name + "　" + t("fDao") + "：" + profile.daoName +
+          "　" + t("notesWhoTemple") + "：" + profile.temple);
+        lines.push("");
+        if (showDeeds) {
+          head(t("notesSecDeeds"), notesCountText("notesCountDeeds", data.deeds.length));
+          if (data.deeds.length > 0) rows(data.deeds);
+          else { lines.push(t("notesEmptyDeeds")); lines.push(""); }
+        }
+        if (showReflection) {
+          head(t("notesSecReflection"), notesCountText("notesCountReflection", data.reflectionDays));
+          if (data.reflectionDays === 0 && !data.hasPrompts) {
+            lines.push(t("notesEmptyReflection"));
+            lines.push("");
+          } else if (ui.notesGroupMode === "date") {
+            if (data.byDate.length === 0) {
+              lines.push(t("notesEmptyReflection"));
+              lines.push("");
+            } else {
+              data.byDate.forEach(function (day) {
+                lines.push(notesDateLabel(y, m, day.d));
+                day.lines.forEach(function (ln) { lines.push(ln.label + "：" + ln.text); });
+                lines.push("");
+              });
+            }
+          } else {
+            if (!data.hasPrompts) { lines.push(t("notesNoPrompts")); lines.push(""); }
+            data.groups.forEach(function (g) {
+              lines.push("【" + g.label + "】（" + notesCountText("notesCountAnswers", g.rows.length) + "）");
+              lines.push("");
+              if (g.rows.length > 0) rows(g.rows);
+              else { lines.push(t("notesPromptNoAnswers")); lines.push(""); }
+            });
+            lines.push("【" + t("notesDailyReflection") + "】（" + notesCountText("notesCountDays", data.daily.length) + "）");
+            lines.push("");
+            if (data.daily.length > 0) rows(data.daily);
+            else { lines.push(t("notesPromptNoAnswers")); lines.push(""); }
+          }
+        }
+        lines.push(t("notesFooter"));
+        return lines.join("\n") + "\n";
+      }
+      function downloadNotesText(y, m, scope) {
+        var blob = new Blob(["\uFEFF" + notesText(y, m, scope)], { type: "text/plain;charset=utf-8" });
+        downloadBlob(blob, "筆記-" + y + "年" + m + "月.txt");
+      }
+
       function reportFormatHtml(y, m) {
-        return ui.reportFormat === "table" ? monthlyReportHtml(y, m) : printCardHtml(y, m);
+        if (ui.reportFormat === "table") return monthlyReportHtml(y, m);
+        if (ui.reportFormat === "notes") return notesReportHtml(y, m, "both");
+        return printCardHtml(y, m);
       }
 
       function downloadBlob(blob, filename) {
@@ -2204,34 +2618,150 @@
         return new Blob(chunks, { type: "application/pdf" });
       }
 
-      function generateCardPdfBlob(y, m, format) {
+      /* Multi-page sibling of buildPdfBlob for the notes sheet,
+         which can run longer than one A4 portrait page: one JPEG
+         slice per page, top-aligned at the print margin. Same
+         hand-written writer, no external dependency. */
+      function buildPdfBlobMulti(pages) {
+        var pageW = 595.28, pageH = 841.89; // A4 portrait, pt
+        var margin = 34.02; // 12mm, same margin as the notes print layout
+        var availW = pageW - margin * 2;
+        var availH = pageH - margin * 2;
+        var chunks = [];
+        var offsets = [];
+        var size = 0;
+        function push(c) { chunks.push(c); size += c.length; }
+        function obj(n, body) {
+          offsets[n] = size;
+          push(n + " 0 obj\n" + body + "\nendobj\n");
+        }
+        /* Objects: 1 catalog, 2 pages, then per page i (0-based):
+           page 3+3i, image 4+3i, content 5+3i. */
+        var kids = pages.map(function (_, i) { return (3 + 3 * i) + " 0 R"; }).join(" ");
+        push("%PDF-1.4\n");
+        push(new Uint8Array([0x25, 0xe2, 0xe3, 0xcf, 0xd3, 0x0a]));
+        obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+        obj(2, "<< /Type /Pages /Kids [" + kids + "] /Count " + pages.length + " >>");
+        pages.forEach(function (pg, i) {
+          var pageObj = 3 + 3 * i, imgObj = 4 + 3 * i, contentObj = 5 + 3 * i;
+          var s = Math.min(availW / pg.w, availH / pg.h);
+          var w = (pg.w * s).toFixed(2), h = (pg.h * s).toFixed(2);
+          var x = ((pageW - pg.w * s) / 2).toFixed(2);
+          var y = (pageH - margin - pg.h * s).toFixed(2);
+          var content = "q " + w + " 0 0 " + h + " " + x + " " + y + " cm /Im0 Do Q\n";
+          obj(pageObj, "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 " + pageW + " " + pageH + "] /Resources << /XObject << /Im0 " + imgObj + " 0 R >> >> /Contents " + contentObj + " 0 R >>");
+          offsets[imgObj] = size;
+          push(imgObj + " 0 obj\n<< /Type /XObject /Subtype /Image /Width " + pg.w + " /Height " + pg.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + pg.jpeg.length + " >>\nstream\n");
+          push(pg.jpeg);
+          push("\nendstream\nendobj\n");
+          obj(contentObj, "<< /Length " + content.length + " >>\nstream\n" + content + "endstream");
+        });
+        var total = 2 + 3 * pages.length;
+        var xrefPos = size;
+        var xref = "xref\n0 " + (total + 1) + "\n0000000000 65535 f \n";
+        for (var i = 1; i <= total; i++) {
+          var off = String(offsets[i]);
+          while (off.length < 10) off = "0" + off;
+          xref += off + " 00000 n \n";
+        }
+        push(xref);
+        push("trailer\n<< /Size " + (total + 1) + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF");
+        return new Blob(chunks, { type: "application/pdf" });
+      }
+
+      function generateCardPdfBlob(y, m, format, scope) {
         var isTable = format === "table";
+        var isNotes = format === "notes";
         return new Promise(function (resolve, reject) {
           if (typeof html2canvas !== "function") { reject(new Error("html2canvas unavailable")); return; }
           // Render a fresh copy of the card off-screen at a fixed
           // width, so the capture never depends on the phone's
           // viewport, the preview's horizontal scroll position, or
-          // the 字體大小 setting (the card is fixed-px by design).
+          // the 字體大小 setting (the card is fixed-px by design;
+          // the notes sheet carries its own text-size setting).
           var holder = document.createElement("div");
-          holder.style.cssText = "position:absolute;left:-10000px;top:0;width:" + (isTable ? 760 : 1084) + "px;background:#fff;";
-          holder.innerHTML = isTable ? monthlyReportHtml(y, m) : printCardHtml(y, m);
+          holder.style.cssText = "position:absolute;left:-10000px;top:0;width:" + (isTable || isNotes ? 760 : 1084) + "px;background:#fff;";
+          holder.innerHTML = isNotes ? notesReportHtml(y, m, scope || "both")
+            : isTable ? monthlyReportHtml(y, m) : printCardHtml(y, m);
           document.body.appendChild(holder);
+          var sheet = holder.querySelector(isNotes ? ".notes-report" : isTable ? ".monthly-report" : ".print-card");
+          /* For notes, note where rows/headings start (CSS px from
+             the sheet top) before rasterizing, so page slices can
+             break between rows instead of through text. */
+          var breakTops = [];
+          if (isNotes && sheet) {
+            var sheetTop = sheet.getBoundingClientRect().top;
+            sheet.querySelectorAll(".notes-sec-head, .notes-prompt, .notes-row, .notes-day, .notes-empty, .notes-foot")
+              .forEach(function (node) {
+                breakTops.push(node.getBoundingClientRect().top - sheetTop);
+              });
+          }
           var done = false;
           function cleanup() {
             if (holder.parentNode) holder.parentNode.removeChild(holder);
           }
-          html2canvas(holder.querySelector(isTable ? ".monthly-report" : ".print-card"), {
+          html2canvas(sheet, {
             scale: 2, backgroundColor: "#ffffff", logging: false,
           }).then(function (canvas) {
-            canvas.toBlob(function (blob) {
-              cleanup();
-              if (done) return;
-              done = true;
-              if (!blob) { reject(new Error("JPEG encode failed")); return; }
-              blob.arrayBuffer().then(function (buf) {
-                resolve(buildPdfBlob(new Uint8Array(buf), canvas.width, canvas.height, isTable));
-              }, reject);
-            }, "image/jpeg", 0.92);
+            if (!isNotes) {
+              canvas.toBlob(function (blob) {
+                cleanup();
+                if (done) return;
+                done = true;
+                if (!blob) { reject(new Error("JPEG encode failed")); return; }
+                blob.arrayBuffer().then(function (buf) {
+                  resolve(buildPdfBlob(new Uint8Array(buf), canvas.width, canvas.height, isTable));
+                }, reject);
+              }, "image/jpeg", 0.92);
+              return;
+            }
+            /* Slice the raster into A4-portrait pages: each slice
+               is at most the page content aspect tall, breaking at
+               the last row/heading top that fits. */
+            var sheetH = sheet ? sheet.offsetHeight : canvas.height / 2;
+            cleanup();
+            var maxSliceH = Math.floor(canvas.width * (841.89 - 68.04) / (595.28 - 68.04));
+            var scaleY = canvas.height / sheetH;
+            var cuts = breakTops.map(function (px) { return Math.round(px * scaleY); })
+              .filter(function (px) { return px > 0 && px < canvas.height; })
+              .sort(function (a, b) { return a - b; });
+            var slices = [];
+            var start = 0;
+            while (canvas.height - start > maxSliceH) {
+              var limit = start + maxSliceH;
+              var cut = 0;
+              cuts.forEach(function (px) { if (px > start + 200 && px <= limit) cut = px; });
+              if (!cut) cut = limit;
+              slices.push([start, cut]);
+              start = cut;
+            }
+            slices.push([start, canvas.height]);
+            var pages = [];
+            var pending = slices.length;
+            var failed = false;
+            slices.forEach(function (sl, idx) {
+              var c = document.createElement("canvas");
+              c.width = canvas.width;
+              c.height = sl[1] - sl[0];
+              var ctx = c.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, c.width, c.height);
+              ctx.drawImage(canvas, 0, sl[0], canvas.width, sl[1] - sl[0], 0, 0, canvas.width, sl[1] - sl[0]);
+              c.toBlob(function (blob) {
+                if (failed || done) return;
+                if (!blob) { failed = true; done = true; reject(new Error("JPEG encode failed")); return; }
+                blob.arrayBuffer().then(function (buf) {
+                  pages[idx] = { jpeg: new Uint8Array(buf), w: c.width, h: c.height };
+                  pending -= 1;
+                  if (pending === 0 && !done) {
+                    done = true;
+                    resolve(buildPdfBlobMulti(pages));
+                  }
+                }, function (err) {
+                  if (!done) { done = true; reject(err); }
+                });
+              }, "image/jpeg", 0.92);
+            });
           }, function (err) {
             cleanup();
             if (!done) { done = true; reject(err); }
@@ -2239,54 +2769,218 @@
         });
       }
 
-      function sharePdfDocument(y, m) {
+      /* ------------------------------------------------------------
+         PDF cache for the share sheet. navigator.share must be
+         called synchronously inside the tap gesture: generating
+         the PDF after the tap (rasterize + encode) lets the
+         browser's user activation expire, so share rejects and
+         no app chooser (LINE etc.) ever appears — the old flow
+         then silently downloaded instead. So the PDF File for
+         the report on screen is generated in the background as
+         soon as the report is shown (for 筆記 all three scopes,
+         so the scope-choice tap can share at once), and the tap
+         shares the cached File immediately. The cache key
+         fingerprints everything the PDF shows — month, format,
+         scope, notes font/grouping, language, profile,
+         reflection items and the month's entries — so any change
+         regenerates instead of sharing a stale file. If a tap
+         lands before the cached file is ready, the PDF is
+         generated and a 「PDF 已備好，點此分享」 button is shown;
+         that tap shares synchronously. Downloading is only the
+         fallback for environments with no share sheet at all.
+         ------------------------------------------------------------ */
+      var pdfCache = {};        // key -> { file, blob, filename }
+      var pdfInflight = {};     // key -> Promise (queued/generating)
+      var pdfDesiredKeys = [];  // keys for the report currently shown
+      var pdfGenChain = Promise.resolve(); // serialize rasterizing
+      var pdfPrecacheTimer = null;
+
+      function pdfFilename(y, m, format) {
+        return format === "notes"
+          ? "筆記-" + y + "年" + m + "月.pdf"
+          : (format === "table" ? "月報表-" : "奮鬥卡-") + y + "年" + pad(m) + "月.pdf";
+      }
+      function pdfCacheKey(y, m, format, scope) {
+        var p = state.profile;
+        return [format, y, m, scope || "",
+          format === "notes" ? ui.notesFont : "",
+          format === "notes" ? ui.notesGroupMode : "",
+          curLang, p.name, p.daoName, p.temple, p.monthlyReportSitTitles,
+          JSON.stringify(state.reflectionItems),
+          JSON.stringify(monthEntries(y, m)),
+        ].join("\u0001");
+      }
+      function pdfJob(y, m, format, scope) {
+        return {
+          y: y, m: m, format: format, scope: scope,
+          key: pdfCacheKey(y, m, format, scope),
+          filename: pdfFilename(y, m, format),
+        };
+      }
+      /* What to keep warm for the report on screen. Notes warm
+         every scope: the scope is only chosen on the tap that
+         must share synchronously. */
+      function currentPdfJobs() {
+        var y = ui.reportY, m = ui.reportM;
+        if (ui.reportFormat === "notes") {
+          return ["both", "deeds", "reflection"].map(function (scope) {
+            return pdfJob(y, m, "notes", scope);
+          });
+        }
+        return [pdfJob(y, m, ui.reportFormat === "table" ? "table" : "card", null)];
+      }
+      function ensurePdf(job) {
+        var hit = pdfCache[job.key];
+        if (hit) return Promise.resolve(hit);
+        if (pdfInflight[job.key]) return pdfInflight[job.key];
+        var p = pdfGenChain.then(function () {
+          /* generateCardPdfBlob reads the live ui/state, so only
+             generate while this job still matches what is on
+             screen; if the context moved on while queued (month,
+             format, font, entries…), skip it — the new context's
+             own precache produces the right file. */
+          if (pdfCacheKey(job.y, job.m, job.format, job.scope) !== job.key) return null;
+          return generateCardPdfBlob(job.y, job.m, job.format, job.scope).then(function (blob) {
+            if (pdfCacheKey(job.y, job.m, job.format, job.scope) !== job.key) return null;
+            var file = null;
+            try { file = new File([blob], job.filename, { type: "application/pdf" }); } catch (err) { file = null; }
+            var entry = { file: file, blob: blob, filename: job.filename };
+            pdfCache[job.key] = entry;
+            var keys = Object.keys(pdfCache);
+            while (keys.length > 8) {
+              var drop = keys.shift();
+              if (pdfDesiredKeys.indexOf(drop) < 0) delete pdfCache[drop];
+            }
+            return entry;
+          });
+        });
+        pdfInflight[job.key] = p;
+        pdfGenChain = p.then(function () {}, function () {});
+        function settle() { if (pdfInflight[job.key] === p) delete pdfInflight[job.key]; }
+        p.then(settle, settle);
+        return p;
+      }
+      /* Called from render(): warm the cache whenever the report
+         (or its print page) is shown or its context changes.
+         A no-op while the cached files already match. */
+      function schedulePdfPrecache() {
+        if (ui.view !== "report" && !ui.printPreview) return;
+        var jobs = currentPdfJobs();
+        pdfDesiredKeys = jobs.map(function (j) { return j.key; });
+        var missing = jobs.filter(function (j) {
+          return !pdfCache[j.key] && !pdfInflight[j.key];
+        });
+        if (missing.length === 0) return;
+        if (pdfPrecacheTimer) clearTimeout(pdfPrecacheTimer);
+        pdfPrecacheTimer = setTimeout(function () {
+          pdfPrecacheTimer = null;
+          missing.forEach(function (job) {
+            if (pdfDesiredKeys.indexOf(job.key) >= 0) {
+              /* A failed warm-up is not shown; the share tap
+                 retries and surfaces the error then. */
+              ensurePdf(job).then(function () {}, function () {});
+            }
+          });
+        }, 250);
+      }
+      /* Whether this environment has a share sheet that accepts
+         a PDF file at all (probed with a dummy file, so the
+         answer is known before generating anything). */
+      function canSharePdfFiles() {
+        if (typeof navigator.share !== "function") return false;
+        if (typeof navigator.canShare !== "function") return true;
+        try {
+          var probe = new File([], "probe.pdf", { type: "application/pdf" });
+          return !!navigator.canShare({ files: [probe] });
+        } catch (err) { return false; }
+      }
+      function sharePdfEntry(job, entry) {
+        var data = entry.file ? { files: [entry.file], title: entry.filename } : null;
+        var canFiles = false;
+        if (data) {
+          try {
+            canFiles = typeof navigator.canShare === "function"
+              ? !!navigator.canShare(data)
+              : typeof navigator.share === "function";
+          } catch (err) { canFiles = false; }
+        }
+        if (!data || !canFiles || typeof navigator.share !== "function") {
+          // No share sheet available (e.g. an app's WebView):
+          // download the PDF and point the user at Downloads,
+          // where the same system share sheet can be opened.
+          downloadBlob(entry.blob, entry.filename);
+          ui.pdfNote = entry.filename;
+          ui.pdfReadyKey = null;
+          render();
+          return;
+        }
+        /* Synchronous within the tap gesture — the whole point
+           of the cache. No setTimeout, no await, no render
+           before this call. */
+        var result;
+        try { result = navigator.share(data); } catch (err) { result = Promise.reject(err); }
+        render();
+        Promise.resolve(result).then(function () {
+          ui.pdfNote = "";
+          ui.pdfReadyKey = null;
+          render();
+        }, function (err) {
+          // Closing the sheet is not a failure. Anything else
+          // (e.g. activation refused) offers the ready button
+          // for a fresh tap instead of silently downloading.
+          if (!err || err.name !== "AbortError") ui.pdfReadyKey = job.key;
+          render();
+        });
+      }
+      function sharePdfDocument(y, m, fromReady) {
         if (ui.pdfBusy) return;
-        var format = ui.reportFormat === "table" ? "table" : "card";
-        gaEvent("share_pdf", { report_format: format });
+        var format = ui.reportFormat === "table" ? "table"
+          : ui.reportFormat === "notes" ? "notes" : "card";
+        /* Notes share only the scope the user just chose in the
+           scope dialog (ui.notesPrintScope). Notes are private:
+           no analytics event at all for a notes share — not even
+           the format label, and never any note content or scope. */
+        var scope = format === "notes" ? (ui.notesPrintScope || "both") : null;
+        if (format !== "notes" && !fromReady) gaEvent("share_pdf", { report_format: format });
+        var job = pdfJob(y, m, format, scope);
+        var entry = pdfCache[job.key];
+        if (entry) { sharePdfEntry(job, entry); return; }
+        /* Not warm yet (tapped before the background generation
+           finished): generate now, then either download (only
+           when there is no share sheet at all) or show the
+           「PDF 已備好，點此分享」 button, whose tap shares the
+           cached file synchronously. */
+        var hasShareSheet = canSharePdfFiles();
         ui.pdfBusy = true;
         ui.pdfError = false;
+        ui.pdfReadyKey = null;
         render();
-        // Let the 「產生 PDF 中…」 state paint before rasterizing.
-        setTimeout(function () {
-          generateCardPdfBlob(y, m, format).then(function (blob) {
-            ui.pdfBusy = false;
-            var filename = (format === "table" ? "月報表-" : "奮鬥卡-") + y + "年" + pad(m) + "月.pdf";
-            function fallbackDownload() {
-              downloadBlob(blob, filename);
-              ui.pdfNote = filename;
-            }
-            var file = null;
-            try { file = new File([blob], filename, { type: "application/pdf" }); } catch (err) { file = null; }
-            var data = file ? { files: [file], title: filename } : null;
-            var canFiles = false;
-            if (data) {
-              try { canFiles = typeof navigator.canShare === "function" && !!navigator.canShare(data); } catch (err) { canFiles = false; }
-            }
-            if (data && (canFiles || typeof navigator.share === "function")) {
-              try {
-                navigator.share(data).then(function () {
-                  ui.pdfNote = "";
-                  render();
-                }, function (err) {
-                  // Closing the sheet is not a failure; anything else
-                  // falls back to downloading the PDF, with a hint.
-                  if (!err || err.name !== "AbortError") fallbackDownload();
-                  render();
-                });
-              } catch (err) { fallbackDownload(); render(); }
-            } else {
-              // No share sheet available (e.g. an app's WebView):
-              // download the PDF and point the user at Downloads,
-              // where the same system share sheet can be opened.
-              fallbackDownload();
-              render();
-            }
-          }, function () {
-            ui.pdfBusy = false;
-            ui.pdfError = true;
-            render();
-          });
-        }, 80);
+        ensurePdf(job).then(function (ready) {
+          ui.pdfBusy = false;
+          if (!ready) { render(); return; } // context changed; its precache is running
+          if (!hasShareSheet) {
+            downloadBlob(ready.blob, ready.filename);
+            ui.pdfNote = ready.filename;
+          } else {
+            ui.pdfReadyKey = job.key;
+          }
+          render();
+        }, function () {
+          ui.pdfBusy = false;
+          ui.pdfError = true;
+          render();
+        });
+      }
+      /* The ready-to-share button, shown only while it still
+         matches the report on screen. */
+      function pdfReadyHtml() {
+        if (!ui.pdfReadyKey || !pdfCache[ui.pdfReadyKey]) return "";
+        var format = ui.reportFormat === "table" ? "table"
+          : ui.reportFormat === "notes" ? "notes" : "card";
+        var scope = format === "notes" ? (ui.notesPrintScope || "both") : null;
+        if (pdfCacheKey(ui.reportY, ui.reportM, format, scope) !== ui.pdfReadyKey) return "";
+        return '<div class="pdf-ready"><button type="button" class="btn-accent btn-share" data-act="pdf-ready-share">' +
+          SHARE_ICON_SVG + "<span>" + esc(t("ppReadyShare")) + "</span></button></div>";
       }
 
       /* ------------------------------------------------------------
@@ -2297,11 +2991,16 @@
         calMode: "month",           // month | day
         viewY: 0, viewM: 0,
         reportY: 0, reportM: 0,
-        reportFormat: "card",       // card （奮鬥卡， default) | table （月報表）
+        reportFormat: "card",       // card （奮鬥卡， default) | table （月報表） | notes （筆記）
+        notesGroupMode: "prompt",   // prompt （依題目分組， default) | date （依日期）
+        notesFont: loadNotesFont(), // index into NOTES_FONT_LEVELS, per device
+        notesPrintScope: "both",    // scope chosen for print/share: both | deeds | reflection
+        scopeDialog: null,          // null | "print" | "share" | "export"
         printPreview: false,
         pdfBusy: false,
         pdfNote: "",
         pdfError: false,
+        pdfReadyKey: null,          // cache key awaiting a tap on 「PDF 已備好，點此分享」
         profileSaved: false,
         langOpen: false,
         updateNotice: null,         // null | ["v30", "v31", …] versions to list
@@ -2494,16 +3193,23 @@
           '<select id="report-month" aria-label="' + esc(t("reportMonth")) + '" data-change="report-month">' + months + "</select>" +
           '<button type="button" class="report-nav" data-act="report-shift" data-delta="1" aria-label="' + esc(t("nextMonth")) + '">→</button></div>';
 
-        /* Format switcher （奮鬥卡 default / 月報表） with the one
-           列印 and one 分享 button; both follow the selected format. */
+        /* Format switcher （奮鬥卡 default / 月報表 / 筆記） with the
+           one 列印 and one 分享 button; both follow the selected
+           format. 筆記 adds 匯出文字檔 beside them, and its
+           列印／分享／匯出 first open the scope dialog. */
         var isTable = ui.reportFormat === "table";
+        var isNotes = ui.reportFormat === "notes";
         h += '<div class="report-format-row">' +
           '<div class="seg" role="group">' +
-          '<button type="button" data-act="report-format" data-format="card" aria-pressed="' + (!isTable) + '">' + esc(t("formatCard")) + '</button>' +
-          '<button type="button" data-act="report-format" data-format="table" aria-pressed="' + isTable + '">' + esc(t("formatTable")) + '</button></div>' +
+          '<button type="button" data-act="report-format" data-format="card" aria-pressed="' + (ui.reportFormat === "card") + '">' + esc(t("formatCard")) + '</button>' +
+          '<button type="button" data-act="report-format" data-format="table" aria-pressed="' + isTable + '">' + esc(t("formatTable")) + '</button>' +
+          '<button type="button" data-act="report-format" data-format="notes" aria-pressed="' + isNotes + '">' + esc(t("formatNotes")) + '</button></div>' +
           '<div class="report-actions">' +
           '<button type="button" class="btn-accent" data-act="print-preview">' + esc(t("btnPrint")) + '</button>' +
           '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="' + esc(t("btnShare")) + '"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? esc(t("ppBusy")) : esc(t("btnShare"))) + '</span></button>' +
+          (isNotes
+            ? '<button type="button" class="btn-outline-accent" data-act="notes-export-text">' + esc(t("btnExportText")) + '</button>'
+            : "") +
           "</div></div>";
         if (ui.pdfNote) {
           h += '<p class="pp-share-note" role="status">' + esc(t("ppNoteA")) + esc(ui.pdfNote) + esc(t("ppNoteB")) + '</p>';
@@ -2511,8 +3217,30 @@
         if (ui.pdfError) {
           h += '<p class="pp-share-note" role="status">' + esc(t("ppError")) + '</p>';
         }
+        h += pdfReadyHtml();
 
-        if (!isTable) {
+        if (isNotes) {
+          /* Privacy first, then this report's own controls: text
+             size （小／中／大／特大， separate from the app-wide
+             字體大小） and reflection order （依題目分組／依日期）.
+             The preview always shows both sections; the scope
+             choice happens at print/share/export time. */
+          h += '<div class="banner notes-privacy" role="note">' + esc(t("notesPrivacy")) + "</div>";
+          h += '<div class="notes-controls">' +
+            '<div class="notes-ctl"><span>' + esc(t("notesFontTitle")) + '</span>' +
+            '<div class="seg" role="group" aria-label="' + esc(t("notesFontTitle")) + '">' +
+            NOTES_FONT_LABELS_I18N[curLang].map(function (label, i) {
+              return '<button type="button" data-act="notes-font" data-level="' + i +
+                '" aria-pressed="' + (ui.notesFont === i) + '">' + esc(label) + "</button>";
+            }).join("") + "</div></div>" +
+            '<div class="notes-ctl"><span>' + esc(t("notesGroupTitle")) + '</span>' +
+            '<div class="seg" role="group" aria-label="' + esc(t("notesGroupTitle")) + '">' +
+            '<button type="button" data-act="notes-group" data-mode="prompt" aria-pressed="' + (ui.notesGroupMode === "prompt") + '">' + esc(t("notesGroupPrompt")) + '</button>' +
+            '<button type="button" data-act="notes-group" data-mode="date" aria-pressed="' + (ui.notesGroupMode === "date") + '">' + esc(t("notesGroupDate")) + '</button>' +
+            "</div></div></div>";
+          h += '<p class="report-note">' + esc(t("reportNoteNotes")) + '</p>';
+          h += '<div class="notes-scroll">' + notesReportHtml(y, m, "both") + "</div>";
+        } else if (!isTable) {
 
         h += '<div class="stat-grid">' + stats.map(function (s) {
           return '<div class="stat"><p class="sl">' + esc(s.label) + '</p><p class="sv font-display">' + esc(s.value) + "</p></div>";
@@ -2544,13 +3272,14 @@
       function printPreviewHtml() {
         var y = ui.reportY, m = ui.reportM;
         var isTable = ui.reportFormat === "table";
-        var suffix = t(isTable ? "ppTitleSuffixTable" : "ppTitleSuffix");
+        var isNotes = ui.reportFormat === "notes";
+        var suffix = t(isNotes ? "ppTitleSuffixNotes" : isTable ? "ppTitleSuffixTable" : "ppTitleSuffix");
         var title = curLang === "en" ? fmtYM(y, m) + " " + suffix : y + "年" + m + "月" + suffix;
         var h = '<div class="screen-only" style="margin:0 auto;width:100%;max-width:64rem;padding:0 1rem 1.5rem">';
         h += '<div class="pp-tools">' +
           '<button type="button" class="btn-ghost" data-act="print-back" style="font-weight:600">' + esc(t("ppBack")) + '</button>' +
           '<p class="pp-title font-display">' + esc(title) + "</p></div>";
-        h += '<p class="pp-desc">' + esc(t(isTable ? "ppDescTable" : "ppDesc")) + '</p>';
+        h += '<p class="pp-desc">' + esc(t(isNotes ? "ppDescNotes" : isTable ? "ppDescTable" : "ppDesc")) + '</p>';
         h += '<div class="pp-actions">' +
           '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="' + esc(t("ppShare")) + '"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? esc(t("ppBusy")) : esc(t("ppShare"))) + "</span></button>" +
           '<button type="button" class="btn-outline-accent" data-act="print-window">' + esc(t("ppPrint")) + '</button></div>';
@@ -2560,8 +3289,34 @@
         if (ui.pdfError) {
           h += '<p class="pp-share-note" role="status">' + esc(t("ppError")) + '</p>';
         }
+        h += pdfReadyHtml();
         h += "</div>";
-        h += '<div class="pp-cardwrap' + (isTable ? " pp-cardwrap--table" : "") + '"><div>' + reportFormatHtml(y, m) + "</div></div>";
+        /* The notes print page shows only the scope chosen in the
+           scope dialog; card/table show their format as before. */
+        var sheetHtml = isNotes ? notesReportHtml(y, m, ui.notesPrintScope || "both") : reportFormatHtml(y, m);
+        h += '<div class="pp-cardwrap' + (isNotes ? " pp-cardwrap--notes" : isTable ? " pp-cardwrap--table" : "") + '"><div>' + sheetHtml + "</div></div>";
+        return h;
+      }
+
+      /* Scope dialog for 筆記 print/share/export: notes are
+         private, so the user picks what leaves the device —
+         只簡要事蹟 / 只察覺反省筆記 / 兩者都 — every time. */
+      function scopeDialogHtml() {
+        if (!ui.scopeDialog) return "";
+        var titleKey = ui.scopeDialog === "print" ? "scopeTitlePrint"
+          : ui.scopeDialog === "share" ? "scopeTitleShare" : "scopeTitleExport";
+        var h = '<div class="popup-overlay screen-only">' +
+          '<section class="popup" role="dialog" aria-modal="true" aria-labelledby="scope-dialog-title">';
+        h += '<div class="popup-head"><h3 id="scope-dialog-title">' + esc(t(titleKey)) + "</h3>" +
+          '<button type="button" class="close-x" data-act="notes-scope-cancel" aria-label="' + esc(t("close")) + '">×</button></div>';
+        h += '<div class="scope-options">' +
+          '<button type="button" class="scope-opt" data-act="notes-scope" data-scope="deeds">' + esc(t("scopeDeeds")) + '</button>' +
+          '<button type="button" class="scope-opt" data-act="notes-scope" data-scope="reflection">' + esc(t("scopeReflection")) + '</button>' +
+          '<button type="button" class="scope-opt" data-act="notes-scope" data-scope="both">' + esc(t("scopeBoth")) + '</button>' +
+          "</div>";
+        h += '<div class="popup-actions">' +
+          '<button type="button" class="btn-ghost-lg done" data-act="notes-scope-cancel">' + esc(t("cancel")) + "</button></div>";
+        h += "</section></div>";
         return h;
       }
 
@@ -3370,6 +4125,7 @@
           app.innerHTML = headerBar + '<div style="min-height:100vh">' + printPreviewHtml() + "</div>";
           printRoot.innerHTML = "";
           window.scrollTo(0, 0);
+          schedulePdfPrecache();
           return;
         }
 
@@ -3429,10 +4185,12 @@
         else if (ui.view === "settings") h += settingsHtml();
         h += "</main></div>";
         h += updateNoticeHtml();
+        h += scopeDialogHtml();
 
         app.innerHTML = h;
         printRoot.innerHTML = reportFormatHtml(ui.reportY, ui.reportM);
         wireMain();
+        schedulePdfPrecache();
       }
 
 
@@ -3642,6 +4400,14 @@
           return;
         }
 
+        /* Notes scope dialog: tapping its backdrop cancels, like
+           the panel popup layer. */
+        if (ui.scopeDialog && t.classList.contains("popup-overlay")) {
+          ui.scopeDialog = null;
+          render();
+          return;
+        }
+
         /* An open language menu closes on any tap outside its row;
            a tap on another control still goes through to it (the
            re-render it triggers picks up langOpen = false). */
@@ -3718,14 +4484,60 @@
           case "pick":
             openPanel(elx.getAttribute("data-date"));
             break;
-          case "report-format":
-            ui.reportFormat = elx.getAttribute("data-format") === "table" ? "table" : "card";
+          case "report-format": {
+            var fmt = elx.getAttribute("data-format");
+            ui.reportFormat = fmt === "table" || fmt === "notes" ? fmt : "card";
             ui.pdfNote = "";
             ui.pdfError = false;
             render();
             break;
+          }
+          case "notes-group":
+            ui.notesGroupMode = elx.getAttribute("data-mode") === "date" ? "date" : "prompt";
+            render();
+            break;
+          case "notes-font": {
+            var nlvl = Math.min(NOTES_FONT_LEVELS.length - 1, Math.max(0, Number(elx.getAttribute("data-level")) || 0));
+            ui.notesFont = nlvl;
+            saveNotesFont(nlvl);
+            render();
+            break;
+          }
+          case "notes-export-text":
+            ui.scopeDialog = "export";
+            render();
+            break;
+          case "notes-scope-cancel":
+            ui.scopeDialog = null;
+            render();
+            break;
+          case "notes-scope": {
+            var scopeChoice = elx.getAttribute("data-scope");
+            if (scopeChoice !== "deeds" && scopeChoice !== "reflection") scopeChoice = "both";
+            var scopeAction = ui.scopeDialog;
+            ui.scopeDialog = null;
+            ui.notesPrintScope = scopeChoice;
+            if (scopeAction === "print") {
+              ui.printPreview = true;
+              render();
+            } else if (scopeAction === "share") {
+              sharePdfDocument(ui.reportY, ui.reportM);
+            } else if (scopeAction === "export") {
+              downloadNotesText(ui.reportY, ui.reportM, scopeChoice);
+              render();
+            } else {
+              render();
+            }
+            break;
+          }
           case "print-preview":
-            ui.printPreview = true;
+            /* Notes are private: choose the scope first, then the
+               print page shows only that scope. */
+            if (ui.reportFormat === "notes") {
+              ui.scopeDialog = "print";
+            } else {
+              ui.printPreview = true;
+            }
             render();
             break;
           case "print-back":
@@ -3735,7 +4547,21 @@
             render();
             break;
           case "print-share-pdf":
-            sharePdfDocument(ui.reportY, ui.reportM);
+            /* From the report view, notes share asks the scope
+               first; on the print page the scope was already
+               chosen, so share goes straight ahead. */
+            if (ui.reportFormat === "notes" && !ui.printPreview) {
+              ui.scopeDialog = "share";
+              render();
+            } else {
+              sharePdfDocument(ui.reportY, ui.reportM);
+            }
+            break;
+          case "pdf-ready-share":
+            /* The PDF was generated after an earlier tap; this
+               tap shares the cached file synchronously, inside
+               its own gesture, so the app chooser appears. */
+            sharePdfDocument(ui.reportY, ui.reportM, true);
             break;
           case "print-window":
             try { window.print(); } catch (err) { /* no-op in some webviews */ }
@@ -3849,6 +4675,13 @@
             render();
             break;
           }
+        }
+      });
+
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape" && ui.scopeDialog) {
+          ui.scopeDialog = null;
+          render();
         }
       });
 
