@@ -780,6 +780,20 @@
         margin-top: 1.4em; padding-top: 0.5em; border-top: 1px solid #ccc;
         font-size: 0.85em; color: #555;
       }
+      /* ---- QR footer strip: bottom of every report sheet
+         （奮鬥卡／月報表／洛掌版／筆記）, in preview, print and the
+         share PDF alike (all three render the same sheet HTML).
+         Fixed px/cm like the paper sheets — never follows the
+         字體大小 setting. The QR prints at 0.8cm; the soft-copy
+         PDF can be enlarged to scan it. ---- */
+      .qr-note {
+        display: flex; align-items: center; gap: 8px;
+        margin-top: 8px; padding-top: 6px;
+        border-top: 1px solid #ccc;
+        break-inside: avoid;
+      }
+      .qr-note img { width: 0.8cm; height: 0.8cm; flex-shrink: 0; display: block; }
+      .qr-note span { font-size: 10px; line-height: 1.35; color: #333; text-align: left; }
       .pp-cardwrap--notes > div { min-width: 0; width: 100%; max-width: 760px; }
       .pp-cardwrap--la > div { min-width: 760px; max-width: 760px; }
 
@@ -1047,7 +1061,7 @@
          and the seen version never saved — on a page that is
          about to reload into the new version.
          ================================================================ */
-      var APP_VERSION = "v36";
+      var APP_VERSION = "v37";
       var SEEN_VERSION_KEY = "xin-fendouka-html5-seen-version";
       var CHANGELOG = {
         "v30": {
@@ -1147,6 +1161,18 @@
           ],
           "en": [
             "New LA Temple report format; daily entry gains 20-Word Worship count.",
+          ],
+        },
+        "v37": {
+          date: "2026-12-20",
+          "zh-Hant": [
+            "小幅更新。",
+          ],
+          "zh-Hans": [
+            "小幅更新。",
+          ],
+          "en": [
+            "Minor update.",
           ],
         },
       };
@@ -1274,6 +1300,7 @@
           notesNoPrompts: "尚未設定固定反省項目（可在「設定」新增）。",
           notesPromptNoAnswers: "本月尚無作答。",
           notesFooter: "空白的日子不列出。",
+          qrNoteBefore: "非官方「", qrNoteBold: "行動", qrNoteAfter: "」奮鬥卡，詳情掃描 QR code.",
           reportNoteNotes: "下方為筆記預覽。按上方「列印」或「分享」會先選範圍（只簡要事蹟／只察覺反省筆記／兩者都），再開啟列印版頁面或分享 PDF（直式 A4）；「匯出文字檔」會下載一份乾淨的純文字版。",
           ppTitleSuffixNotes: "筆記・列印版",
           ppDescNotes: "按分享圖示的「分享 PDF」會產生這個月的筆記 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這份筆記（在 App 內直接按列印可能不會有反應）。",
@@ -1386,6 +1413,7 @@
           notesNoPrompts: "尚未设定固定反省项目（可在「设定」新增）。",
           notesPromptNoAnswers: "本月尚无作答。",
           notesFooter: "空白的日子不列出。",
+          qrNoteBefore: "非官方「", qrNoteBold: "行动", qrNoteAfter: "」奋斗卡，详情扫描 QR code.",
           reportNoteNotes: "下方为笔记预览。按上方「列印」或「分享」会先选范围（只简要事迹／只察觉反省笔记／两者都），再开启列印版页面或分享 PDF（直式 A4）；「汇出文字档」会下载一份干净的纯文字版。",
           ppTitleSuffixNotes: "笔记・列印版",
           ppDescNotes: "按分享图示的「分享 PDF」会产生这个月的笔记 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这份笔记（在 App 内直接按列印可能不会有反应）。",
@@ -1498,6 +1526,7 @@
           notesNoPrompts: "No fixed reflection items yet (add them in Settings).",
           notesPromptNoAnswers: "No answers this month.",
           notesFooter: "Days with nothing written are omitted.",
+          qrNoteBefore: "Unofficial \"", qrNoteBold: "Mobile", qrNoteAfter: "\" Striving Card — scan the QR code for details.",
           reportNoteNotes: "Below is a preview of your notes. “Print” and “Share” above first ask what to include (brief deeds only / reflection notes only / both), then open the print page or share a PDF (A4 portrait); “Export Text File” downloads a clean plain-text version.",
           ppTitleSuffixNotes: "Notes · Print version",
           ppDescNotes: "“Share PDF” creates this month's notes as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the notes below will print. (Printing directly inside an app may not respond.)",
@@ -2356,6 +2385,28 @@
         return [b0, b1, b2];
       }
 
+      /* QR footer strip for every report sheet: the QR code
+         (lowest error correction, so its modules stay as large
+         as possible at 0.8cm) encodes the user-guide address
+         https://wenluedaoshi.github.io/fen-dou-ka/guide.html
+         and is embedded as a data-URI PNG generated at build
+         time — no external request, works offline, and the
+         html2canvas share-PDF rasterizer handles it like any
+         other image. The PNG carries a one-module white
+         border; the sheet's own white padding around the
+         strip completes the QR quiet zone. The wording
+         follows the interface language, with only
+         行動／行动／Mobile bold. Report
+         output only: this strip is part of each sheet's HTML,
+         so preview, browser print and share PDF all carry it,
+         and the entry/calendar/settings screens never do. */
+      var GUIDE_QR_IMG = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAmwAAAJsAQAAAABo7sKIAAACQklEQVR42u3dMW7DMAwFUKIXyP1vqRukQBHEtkg5S4aCeh4C27HfIqAfDCU1nt88RuBwOByuJTdiPt5ffjhLr42f+OqBw+FwuP/AxfnPf5ULo8iPsXpNVuBwOFznrBgpOqaEOC5vXpMVOBwOt1FW/F0+XknxOjvuDVmBw+FwsuJUXEzhoK7A4XC4fbPirl9x06DQr8DhcLhtsmJZa9x/5NcMBQ6Hw/XMik+zaqNuUJQPGwocDodrXFccfex4Xb4+4vrt493DeF773bICh8PhmmfFURkcCXEEQf1ifk5W4HA4XNusWExtmqZAVTOicoPbUOBwOFzjumJc64VqaUWkybT5JylDgcPhcG3rinotXqxqiLxcz5xZHA6Ha58V59SYioaj1oj0g1W+ZyhwOByucV3xLJZnP4p+dz4u1YmhwOFwuJ5ZMYrK4S4clu1vWYHD4XCd64o052lKknjHydTMVlfgcDjcNnXFtAxv6lzUXYryzFDgcDhc26xIE5rW//nu/XC58MJQ4HA4XOO6YqSSokqNakMQa/FwOBxul6zI23tMOz6lTT2mWiPUFTgcDtc4Kz7OdEpnkZJEXYHD4XDt64rlvXPT+xIY9RblsgKHw+H6ZkW1IK+aR5vDQb8Ch8Ph9smKxe6A1X5QiTAPCofD4XbNiuVGH+eEeF57GLICh8PhdqsrIhUSVXPjUlwYChwOh2ucFVW/IuoKI02mDftB4XA43AZZsaw1UoXxSPt+nDNFVuBwOFzTrPjiMXA4HA7XkPsFEm/7C/CrAyMAAAAASUVORK5CYII=";
+      function qrNoteHtml() {
+        return '<div class="qr-note"><img src="' + GUIDE_QR_IMG + '" alt="" aria-hidden="true" />' +
+          "<span>" + esc(t("qrNoteBefore")) + "<b>" + esc(t("qrNoteBold")) + "</b>" +
+          esc(t("qrNoteAfter")) + "</span></div>";
+      }
+
       function printCardHtml(y, m) {
         var profile = state.profile;
         var list = monthEntries(y, m);
@@ -2409,7 +2460,7 @@
             '<div class="pc-rsec"><p class="pc-rt">填卡說明</p><div class="pc-rnotes">' + notesHtml + "</div></div>" +
           "</div>" +
           mottoHtml("不為自己打算") +
-          "</div></div>";
+          "</div>" + qrNoteHtml() + "</div>";
       }
 
       /* ------------------------------------------------------------
@@ -2482,7 +2533,7 @@
           "</tr></tfoot></table>" +
           '<p class="mr-legend-title">奮鬥項目</p>' +
           '<div class="mr-legend">' + legend + "</div>" +
-          "</div>";
+          qrNoteHtml() + "</div>";
       }
 
       /* ------------------------------------------------------------
@@ -2550,7 +2601,7 @@
           totals.map(function (v) { return "<td>" + fmtNum(v) + "</td>"; }).join("") +
           "</tr></tfoot></table>" +
           '<p class="la-remark">備註：</p>' +
-          "</div>";
+          qrNoteHtml() + "</div>";
       }
 
       /* ------------------------------------------------------------
@@ -2724,6 +2775,9 @@
           }
         }
         h += '<p class="notes-foot">' + esc(t("notesFooter")) + "</p>";
+        /* Once, at the very end of the notes report — on the
+           last printed/PDF page, not repeated per page. */
+        h += qrNoteHtml();
         h += "</div>";
         return h;
       }
@@ -2941,7 +2995,7 @@
           var breakTops = [];
           if (isNotes && sheet) {
             var sheetTop = sheet.getBoundingClientRect().top;
-            sheet.querySelectorAll(".notes-sec-head, .notes-prompt, .notes-row, .notes-day, .notes-empty, .notes-foot")
+            sheet.querySelectorAll(".notes-sec-head, .notes-prompt, .notes-row, .notes-day, .notes-empty, .notes-foot, .qr-note")
               .forEach(function (node) {
                 breakTops.push(node.getBoundingClientRect().top - sheetTop);
               });
@@ -2950,8 +3004,15 @@
           function cleanup() {
             if (holder.parentNode) holder.parentNode.removeChild(holder);
           }
+          /* Rasterize at scale 3 (was 2) so the 0.8cm QR code
+             in the sheet footer stays scannable when the
+             soft-copy PDF is enlarged: at scale 2 its modules
+             are under 2px in the JPEG. A long notes sheet
+             stays at scale 2 — at scale 3 its canvas would
+             exceed phone canvas-size limits. */
+          var pdfScale = isNotes && sheet && sheet.offsetHeight > 2400 ? 2 : 3;
           html2canvas(sheet, {
-            scale: 2, backgroundColor: "#ffffff", logging: false,
+            scale: pdfScale, backgroundColor: "#ffffff", logging: false,
           }).then(function (canvas) {
             if (!isNotes) {
               canvas.toBlob(function (blob) {
