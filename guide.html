@@ -114,6 +114,37 @@
       }
       .open-app:active { opacity: 0.85; }
 
+      .video-links {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 0.75rem;
+      }
+      .video-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+        color: var(--red);
+        border: 2px solid var(--red);
+        text-decoration: none;
+        font-weight: 700;
+        padding: 0.6rem 1.2rem;
+        border-radius: 0.5rem;
+        min-height: 2.75rem;
+      }
+      .video-btn:active { opacity: 0.85; }
+      @media (max-width: 30rem) {
+        .video-links {
+          flex-direction: column;
+          align-items: stretch;
+          max-width: 20rem;
+          margin-left: auto;
+          margin-right: auto;
+        }
+      }
+
       .lang-switch {
         display: flex;
         justify-content: center;
@@ -372,6 +403,10 @@
           <p data-i18n="s1Note"><strong>請先注意：</strong>這不是天帝教官方出的工具，只是一次試用邀請。已經在使用官方電子奮鬥卡、或正準備要用的同奮，不建議使用這個 App。這個 App 是給還在用紙本奮鬥卡、或覺得填卡很麻煩的同奮試用的。</p>
         </div>
         <a class="open-app" data-i18n="openApp" href="https://wenluedaoshi.github.io/fen-dou-ka/">開啟行動奮鬥卡</a>
+        <div class="video-links">
+          <a class="video-btn" data-i18n="videoPromo" href="promo.mp4" target="_blank" rel="noopener">▶ 觀看宣傳短片</a>
+          <a class="video-btn" data-i18n="videoTutorial" href="tutorial.mp4" target="_blank" rel="noopener">▶ 觀看教學影片</a>
+        </div>
         <div class="lang-switch" role="group" aria-label="語言 / Language">
           <button type="button" data-lang="zh-Hant" aria-pressed="true">繁體中文</button>
           <button type="button" data-lang="zh-Hans" aria-pressed="false">简体中文</button>
@@ -543,6 +578,8 @@
           h1: "行動奮鬥卡",
           subtitle: "每天記錄奮鬥功課的工具：開啟、安裝、每日登錄、月報表與資料備份，一次說清楚。",
           openApp: "開啟行動奮鬥卡",
+          videoPromo: "▶ 觀看宣傳短片",
+          videoTutorial: "▶ 觀看教學影片",
           tocTitle: "目錄",
           toc1: "這是什麼",
           toc2: "安裝到手機",
@@ -641,6 +678,8 @@
           h1: "行动奋斗卡",
           subtitle: "每天记录奋斗功课的工具：开启、安装、每日登录、月报表与数据备份，一次说清楚。",
           openApp: "开启行动奋斗卡",
+          videoPromo: "▶ 观看宣传短片",
+          videoTutorial: "▶ 观看教学影片",
           tocTitle: "目录",
           toc1: "这是什么",
           toc2: "安装到手机",
@@ -739,6 +778,8 @@
           h1: "Mobile Striving Card",
           subtitle: "Your daily striving record, in digital form: how to open it, install it, log each day, file the monthly report, and back up your data — all explained in one place.",
           openApp: "Open the Mobile Striving Card",
+          videoPromo: "▶ Watch intro video",
+          videoTutorial: "▶ Watch tutorial video",
           tocTitle: "Contents",
           toc1: "What is this?",
           toc2: "Install it on your phone",
