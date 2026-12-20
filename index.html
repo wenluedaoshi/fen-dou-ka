@@ -17,6 +17,26 @@
     <meta name="theme-color" content="#faf6ee" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#171410" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#7a1f1f" />
+    <script>
+      /* 外觀 (appearance) pre-paint: apply the saved choice before the
+         first paint so there is no flash of the wrong theme. The full
+         logic (Settings UI, saving) lives in the main script below;
+         this only mirrors its storage key and root attribute. No
+         saved choice (or 跟隨系統) leaves the page exactly as before:
+         the prefers-color-scheme media queries decide. */
+      (function () {
+        try {
+          var theme = localStorage.getItem("xin-fendouka-html5-theme");
+          if (theme !== "light" && theme !== "dark") return;
+          document.documentElement.setAttribute("data-theme", theme);
+          var color = theme === "dark" ? "#171410" : "#faf6ee";
+          document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) {
+            m.removeAttribute("media");
+            m.setAttribute("content", color);
+          });
+        } catch (err) { /* storage unavailable: follow the system */ }
+      })();
+    </script>
     <!-- Packaged-app hints: this single file is the whole app (no server,
          no build step), so it can be wrapped as-is by Capacitor/Cordova
          for iOS/Android, or installed from a browser. All data lives in
@@ -59,8 +79,15 @@
         --fahui-bg: #d9c69c;
         --fahui-dim: #5c5340;
       }
+      /* 外觀：跟隨系統 (no data-theme) follows the phone exactly as
+         before; data-theme="light" / "dark" on <html> forces that
+         theme regardless of the phone. The dark values are stated
+         twice — once for system-dark, once for forced-dark — so the
+         rest of the stylesheet stays single-sourced on the variables. */
+      :root[data-theme="light"] { color-scheme: light; }
+      :root[data-theme="dark"] { color-scheme: dark; }
       @media (prefers-color-scheme: dark) {
-        :root {
+        :root:not([data-theme="light"]) {
           --bg: #171410;
           --surface: #221e18;
           --text: #f0e9db;
@@ -72,6 +99,18 @@
           --fahui-bg: #4a3d26;
           --fahui-dim: #d8cbb0;
         }
+      }
+      :root[data-theme="dark"] {
+        --bg: #171410;
+        --surface: #221e18;
+        --text: #f0e9db;
+        --dim: #a89a83;
+        --border: #3a332a;
+        --accent: #e0655a;
+        --gold: #c9a24d;
+        --saved: #34d399;
+        --fahui-bg: #4a3d26;
+        --fahui-dim: #d8cbb0;
       }
 
       * { box-sizing: border-box; }
@@ -157,9 +196,11 @@
         color: #5c4a1f; font-size: 1.125rem; line-height: 1; background: transparent;
       }
       @media (prefers-color-scheme: dark) {
-        .notice-banner { background: #3a3016; border-color: #8a6d2f; color: #f2e3b3; }
-        .notice-close { border-color: #8a6d2f; color: #f2e3b3; }
+        :root:not([data-theme="light"]) .notice-banner { background: #3a3016; border-color: #8a6d2f; color: #f2e3b3; }
+        :root:not([data-theme="light"]) .notice-close { border-color: #8a6d2f; color: #f2e3b3; }
       }
+      :root[data-theme="dark"] .notice-banner { background: #3a3016; border-color: #8a6d2f; color: #f2e3b3; }
+      :root[data-theme="dark"] .notice-close { border-color: #8a6d2f; color: #f2e3b3; }
 
       /* ---- in-app (embedded) browser warning ---- */
       .inapp-banner {
@@ -258,10 +299,13 @@
       .lang-opt[aria-selected="true"] { font-weight: 700; color: #b3352b; background: color-mix(in srgb, #b3352b 8%, transparent); }
       .lang-opt .lang-check { color: #b3352b; font-weight: 700; }
       @media (prefers-color-scheme: dark) {
-        .lang-btn .lang-globe { color: #b3352b; }
-        .lang-opt[aria-selected="true"] { color: #e0655a; background: color-mix(in srgb, #e0655a 12%, transparent); }
-        .lang-opt .lang-check { color: #e0655a; }
+        :root:not([data-theme="light"]) .lang-btn .lang-globe { color: #b3352b; }
+        :root:not([data-theme="light"]) .lang-opt[aria-selected="true"] { color: #e0655a; background: color-mix(in srgb, #e0655a 12%, transparent); }
+        :root:not([data-theme="light"]) .lang-opt .lang-check { color: #e0655a; }
       }
+      :root[data-theme="dark"] .lang-btn .lang-globe { color: #b3352b; }
+      :root[data-theme="dark"] .lang-opt[aria-selected="true"] { color: #e0655a; background: color-mix(in srgb, #e0655a 12%, transparent); }
+      :root[data-theme="dark"] .lang-opt .lang-check { color: #e0655a; }
 
       /* ---- buttons ---- */
       .btn-accent { background: var(--accent-ink); color: #fff; border-radius: 0.5rem; padding: 0.75rem 1.25rem; font-size: 1rem; font-weight: 700; }
@@ -741,7 +785,8 @@
       .notes-report { page: notes-page; }
       .print-only { display: none; }
       @media print {
-        :root { font-size: 16px !important; }
+        /* Paper output stays light whatever 外觀 is chosen on screen. */
+        :root { font-size: 16px !important; color-scheme: light; }
         .screen-only { display: none !important; }
         .print-only { display: block !important; }
         html, body { height: auto !important; background: #fff !important; }
@@ -849,7 +894,10 @@
         { n: 12, name: "其他善行活動" },
       ];
 
-      /** The six basic classics （基本經典）, in the 經典 section's fixed order. */
+      /** The classics （經典） in the section's fixed order: the six
+          basic classics, then 尊贊 (added last, index 6, so entries
+          saved with six values keep their meaning and simply gain a
+          0 for 尊贊 — see normClassics). */
       var CLASSICS = [
         "廿字真經",
         "奮鬥真經",
@@ -857,6 +905,7 @@
         "北斗徵祥真經",
         "平等真經",
         "大同真經",
+        "尊贊",
       ];
 
       /* ================================================================
@@ -897,6 +946,67 @@
         try { localStorage.setItem(NOTES_FONT_KEY, String(level)); } catch (err) { /* ignore */ }
       }
 
+      /* 外觀 (appearance): 跟隨系統 (default) / 淺色 / 深色. Per-device
+         like the language, in its own localStorage key so backups and
+         the profile shape are untouched. "system" is stored as the
+         absence of a value and of the data-theme attribute, so the
+         default is exactly the old prefers-color-scheme behaviour.
+         The pre-paint script in <head> applies a saved light/dark
+         before first paint; applyTheme() here handles changes made in
+         Settings and keeps the theme-color metas in step. */
+      var THEME_KEY = "xin-fendouka-html5-theme";
+      function loadTheme() {
+        try {
+          var raw = localStorage.getItem(THEME_KEY);
+          if (raw === "light" || raw === "dark") return raw;
+        } catch (err) { /* storage unavailable: follow the system */ }
+        return "system";
+      }
+      function applyTheme(theme) {
+        var root = document.documentElement;
+        if (theme === "light" || theme === "dark") root.setAttribute("data-theme", theme);
+        else root.removeAttribute("data-theme");
+        /* theme-color metas: forced themes pin every meta to the
+           effective background; 跟隨系統 restores the original
+           media-scoped metas from the markup. Originals are captured
+           once, before the first rewrite in this session — but the
+           pre-paint script may already have rewritten them, so when
+           the captured set no longer looks original, rebuild the
+           known original trio instead. */
+        var metas = document.querySelectorAll('meta[name="theme-color"]');
+        if (!applyTheme.originals) {
+          var captured = [];
+          metas.forEach(function (m) {
+            captured.push({ content: m.getAttribute("content"), media: m.getAttribute("media") });
+          });
+          var looksOriginal = captured.some(function (o) { return o.media; });
+          applyTheme.originals = looksOriginal ? captured : [
+            { content: "#faf6ee", media: "(prefers-color-scheme: light)" },
+            { content: "#171410", media: "(prefers-color-scheme: dark)" },
+            { content: "#7a1f1f", media: null },
+          ];
+        }
+        metas.forEach(function (m, i) {
+          if (theme === "light" || theme === "dark") {
+            m.removeAttribute("media");
+            m.setAttribute("content", theme === "dark" ? "#171410" : "#faf6ee");
+          } else {
+            var orig = applyTheme.originals[i];
+            if (!orig) return;
+            if (orig.media) m.setAttribute("media", orig.media);
+            else m.removeAttribute("media");
+            m.setAttribute("content", orig.content);
+          }
+        });
+      }
+      function saveTheme(theme) {
+        try {
+          if (theme === "light" || theme === "dark") localStorage.setItem(THEME_KEY, theme);
+          else localStorage.removeItem(THEME_KEY);
+        } catch (err) { /* ignore */ }
+        applyTheme(theme);
+      }
+
       /* ================================================================
          App version + update notice. On each release: bump
          APP_VERSION and add a CHANGELOG entry for the new version
@@ -921,7 +1031,7 @@
          and the seen version never saved — on a page that is
          about to reload into the new version.
          ================================================================ */
-      var APP_VERSION = "v34";
+      var APP_VERSION = "v35";
       var SEEN_VERSION_KEY = "xin-fendouka-html5-seen-version";
       var CHANGELOG = {
         "v30": {
@@ -996,6 +1106,21 @@
             "Fixed sharing: tapping Share now opens the app chooser directly, so you can share to LINE and other apps.",
           ],
         },
+        "v35": {
+          date: "2026-12-19",
+          "zh-Hant": [
+            "設定新增外觀：可選跟隨系統、淺色或深色。",
+            "經典新增尊贊。",
+          ],
+          "zh-Hans": [
+            "设定新增外观：可选跟随系统、浅色或深色。",
+            "经典新增尊赞。",
+          ],
+          "en": [
+            "New Appearance setting: follow system, light, or dark.",
+            "Classics now include Zun Zan.",
+          ],
+        },
       };
       /* Group changelog entries by their release date for display:
          dates newest first (so the latest build date is at the very
@@ -1056,8 +1181,8 @@
       };
       var CLASSICS_I18N = {
         "zh-Hant": CLASSICS,
-        "zh-Hans": ["廿字真经", "奋斗真经", "天人亲和真经", "北斗徵祥真经", "平等真经", "大同真经"],
-        "en": ["Twenty-Word Classic", "Striving Classic", "Heaven–Human Harmony Classic", "Northern Dipper Classic", "Equality Classic", "Great Unity Classic"],
+        "zh-Hans": ["廿字真经", "奋斗真经", "天人亲和真经", "北斗徵祥真经", "平等真经", "大同真经", "尊赞"],
+        "en": ["Twenty-Word Classic", "Striving Classic", "Heaven–Human Harmony Classic", "Northern Dipper Classic", "Equality Classic", "Great Unity Classic", "Zun Zan"],
       };
       function itemName(n) { var a = ITEMS_I18N[curLang]; return a && a[n - 1] ? a[n - 1] : ITEMS[n - 1].name; }
       function classicName(i) { var a = CLASSICS_I18N[curLang]; return a && a[i] ? a[i] : CLASSICS[i]; }
@@ -1142,6 +1267,9 @@
           langTitle: "語言", langHint: "選擇介面語言，設定會自動記住。月報表列印卡與農曆日期維持中文。",
           fontTitle: "字體大小", fontSmaller: "字體變小", fontBigger: "字體變大",
           fontHint: "按 − 或 ＋ 調整，整個畫面的文字會一起變小或變大，設定會自動記住。",
+          themeTitle: "外觀",
+          themeHint: "選擇畫面顏色：跟隨系統會依手機的深色模式自動切換；淺色／深色則固定不變。變更會自動記住。",
+          themeSystem: "跟隨系統", themeLight: "淺色", themeDark: "深色",
           sitTitlesTitle: "月報表靜坐標題",
           sitTitlesHint: "選擇月報表中靜坐時間四個欄位的標題，變更會自動記住。",
           sitTitlesShichen: "卯、午、酉、子", sitTitlesNumbers: "1、2、3、4",
@@ -1249,6 +1377,9 @@
           langTitle: "语言", langHint: "选择介面语言，设定会自动记住。月报表列印卡与农历日期维持中文。",
           fontTitle: "字体大小", fontSmaller: "字体变小", fontBigger: "字体变大",
           fontHint: "按 − 或 ＋ 调整，整个画面的文字会一起变小或变大，设定会自动记住。",
+          themeTitle: "外观",
+          themeHint: "选择画面颜色：跟随系统会依手机的深色模式自动切换；浅色／深色则固定不变。变更会自动记住。",
+          themeSystem: "跟随系统", themeLight: "浅色", themeDark: "深色",
           sitTitlesTitle: "月报表静坐标题",
           sitTitlesHint: "选择月报表中静坐时间四个栏位的标题，变更会自动记住。",
           sitTitlesShichen: "卯、午、酉、子", sitTitlesNumbers: "1、2、3、4",
@@ -1356,6 +1487,9 @@
           langTitle: "Language", langHint: "Choose the interface language. Your choice is remembered automatically. The printed monthly report card and lunar dates stay in Chinese.",
           fontTitle: "Font Size", fontSmaller: "Smaller font", fontBigger: "Larger font",
           fontHint: "Tap − or + to make all text on screen smaller or larger. The setting is remembered automatically.",
+          themeTitle: "Appearance",
+          themeHint: "Choose the screen colours: System follows your phone's dark mode; Light or Dark stays fixed. Your choice is remembered automatically.",
+          themeSystem: "System", themeLight: "Light", themeDark: "Dark",
           sitTitlesTitle: "月報表 Sitting Session Titles",
           sitTitlesHint: "Choose the four sitting-session column headings in the 月報表. Your choice is remembered automatically.",
           sitTitlesShichen: "卯、午、酉、子", sitTitlesNumbers: "1、2、3、4",
@@ -1407,6 +1541,9 @@
         },
       };
       function t(k) { var d = STR[curLang]; return d && d[k] != null ? d[k] : STR["zh-Hant"][k] || k; }
+      /* For callers whose local `t` shadows the translator above
+         (the global click handler's ev.target). */
+      function notEnteredLabel() { return t("notEntered"); }
       function slotLabel(slot) {
         if (slot === "today-initial") return t("slotToday");
         if (slot === "yesterday") return t("slotYesterday");
@@ -1883,9 +2020,11 @@
       }
 
       function normClassics(raw) {
-        var out = [0, 0, 0, 0, 0, 0];
+        /* Seven values since 尊贊 joined; entries saved earlier (and
+           old backups) carry six — the missing seventh stays 0. */
+        var out = [0, 0, 0, 0, 0, 0, 0];
         if (Array.isArray(raw)) {
-          raw.slice(0, 6).forEach(function (v, i) {
+          raw.slice(0, 7).forEach(function (v, i) {
             if (typeof v === "number" && isFinite(v) && v >= 0) out[i] = Math.floor(v);
           });
         }
@@ -2244,15 +2383,16 @@
          headed 卯／午／酉／子 by default, or 1／2／3／4 when the
          Settings option says so (reportSitTitles);
          classics columns follow the paper order 廿字／奮鬥／
-         平等／大同／親和／北斗 (CLASSICS indices 0,1,4,5,2,3).
+         平等／大同／親和／北斗 (CLASSICS indices 0,1,4,5,2,3),
+         with 尊贊 (index 6) after 北斗.
          Always Chinese, in every interface language, like the card.
          ------------------------------------------------------------ */
       function monthlyReportHtml(y, m) {
         var profile = state.profile;
         var list = monthEntries(y, m);
         var sums = monthChantSums(list);
-        var classicCols = [0, 1, 4, 5, 2, 3];
-        var classicHeads = ["廿字", "奮鬥", "平等", "大同", "親和", "北斗"];
+        var classicCols = [0, 1, 4, 5, 2, 3, 6];
+        var classicHeads = ["廿字", "奮鬥", "平等", "大同", "親和", "北斗", "尊贊"];
         var sitHeads = reportSitTitles();
         function itemLabel(n) { return n <= 9 ? String(n) : "ABC".charAt(n - 10); }
         function cell(v) { return v === null || v === undefined || v === 0 ? "" : fmtNum(v); }
@@ -2288,11 +2428,12 @@
           '<table class="mr-table"><colgroup>' +
           '<col style="width:5%" /><col style="width:16%" /><col style="width:9%" /><col style="width:7%" />' +
           '<col style="width:6%" /><col style="width:6%" /><col style="width:6%" /><col style="width:6%" />' +
-          '<col style="width:6.5%" /><col style="width:6.5%" /><col style="width:6.5%" />' +
-          '<col style="width:6.5%" /><col style="width:6.5%" /><col style="width:6.5%" />' +
+          '<col style="width:5.57%" /><col style="width:5.57%" /><col style="width:5.57%" />' +
+          '<col style="width:5.57%" /><col style="width:5.57%" /><col style="width:5.57%" />' +
+          '<col style="width:5.57%" />' +
           "</colgroup><thead>" +
           '<tr><th rowspan="2">日期</th><th rowspan="2">奮鬥項目</th><th rowspan="2">皇誥數</th><th rowspan="2">寶誥數</th>' +
-          '<th colspan="4">靜坐時間</th><th colspan="6">誦唸數</th></tr>' +
+          '<th colspan="4">靜坐時間</th><th colspan="7">誦唸數</th></tr>' +
           "<tr>" + sitHeads.map(function (h) { return "<th>" + h + "</th>"; }).join("") +
           classicHeads.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr>" +
           "</thead><tbody>" + rows + "</tbody>" +
@@ -3350,6 +3491,19 @@
           "</div>" +
           '<p class="hint">' + esc(t("fontHint")) + '</p></div>';
 
+        /* 外觀 */
+        var curTheme = loadTheme();
+        h += '<div class="card"><h2 class="font-display">' + esc(t("themeTitle")) + '</h2>' +
+          '<p class="hint">' + esc(t("themeHint")) + '</p>' +
+          '<div class="defitem-list" role="radiogroup" aria-label="' + esc(t("themeTitle")) + '">';
+        [["system", t("themeSystem")], ["light", t("themeLight")], ["dark", t("themeDark")]].forEach(function (opt) {
+          var on = curTheme === opt[0];
+          h += '<label class="item-row' + (on ? " checked" : "") + '">' +
+            '<input type="radio" name="appearance-theme" value="' + opt[0] + '" aria-label="' + esc(opt[1]) + '"' + (on ? " checked" : "") + " />" +
+            '<span class="nm">' + esc(opt[1]) + "</span></label>";
+        });
+        h += "</div></div>";
+
         /* 個人資料 */
         h += '<div class="card"><h2 class="font-display">' + esc(t("profileTitle")) + '</h2><div class="profile-grid">';
         var fields = [
@@ -3518,7 +3672,7 @@
           date: iso,
           existing: existing || null,
           items: new Set(existing ? existing.items : newDayDefaults()),
-          classics: existing ? existing.classics.slice() : [0, 0, 0, 0, 0, 0],
+          classics: existing ? existing.classics.slice() : [0, 0, 0, 0, 0, 0, 0],
           baoCount: existing ? existing.baoCount : null,
           confirmDelete: false,
           error: null,
@@ -3652,7 +3806,7 @@
           var cn = classicName(i);
           h += '<div class="classic-row"><span class="cname">' + esc(cn) + "</span>" +
             '<button type="button" class="cbtn" data-act="classic-dec" data-i="' + i + '" aria-label="' + esc(cn + " " + t("classicDec")) + '"' + (v === 0 ? " disabled" : "") + ">−</button>" +
-            '<span class="cval" id="classic-val-' + i + '" aria-label="' + esc(cn + " " + t("classicCount")) + '">' + v + "</span>" +
+            '<span class="cval' + (v === 0 ? " not-entered" : "") + '" id="classic-val-' + i + '" aria-label="' + esc(cn + " " + t("classicCount")) + '">' + (v === 0 ? esc(t("notEntered")) : v) + "</span>" +
             '<button type="button" class="cbtn plus" data-act="classic-inc" data-i="' + i + '" aria-label="' + esc(cn + " " + t("classicInc")) + '">＋</button>' +
             '<button type="button" class="cclear" data-act="classic-clear" data-i="' + i + '" aria-label="' + esc(cn + " " + t("clearSuffix")) + '"' + (v === 0 ? " disabled" : "") + ">" + esc(t("clear")) + "</button></div>";
         });
@@ -4240,6 +4394,18 @@
             if (printRoot) printRoot.innerHTML = reportFormatHtml(ui.reportY, ui.reportM);
           });
         });
+        document.querySelectorAll('input[name="appearance-theme"]').forEach(function (rb) {
+          rb.addEventListener("change", function () {
+            if (!rb.checked) return;
+            /* Recolours instantly via the CSS variables; no re-render,
+               so focus and scroll position in Settings survive. */
+            saveTheme(rb.value);
+            document.querySelectorAll('input[name="appearance-theme"]').forEach(function (other) {
+              var row = other.closest(".item-row");
+              if (row) row.classList.toggle("checked", other.checked);
+            });
+          });
+        });
       }
 
       function doExport() {
@@ -4382,7 +4548,11 @@
                    The 皇寶誥 steppers above already work this way:
                    they only touch their own input, never re-render. */
                 var cval = el("classic-val-" + i);
-                if (cval) cval.textContent = String(panel.classics[i] || 0);
+                if (cval) {
+                  var cv = panel.classics[i] || 0;
+                  cval.textContent = cv === 0 ? notEnteredLabel() : String(cv);
+                  cval.classList.toggle("not-entered", cv === 0);
+                }
                 var crow = actEl.closest(".classic-row");
                 if (crow) {
                   var isZero = (panel.classics[i] || 0) === 0;
