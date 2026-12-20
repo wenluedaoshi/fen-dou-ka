@@ -721,6 +721,18 @@
       .mr-legend { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 16px; font-size: 13px; line-height: 1.8; }
       .mr-legend p { margin: 0; text-align: left; }
 
+      /* ---- 洛掌版 report: 洛杉磯掌院誦經典記錄表, paper style
+         like the 月報表 (fixed px, always Chinese) ---- */
+      .la-report { background: #fff; color: #000; font-family: "Noto Serif TC", "Songti TC", "PMingLiU", serif; padding: 12px; }
+      .la-title { text-align: center; font-size: 19px; font-weight: 900; letter-spacing: 0.08em; margin: 0; padding-bottom: 6px; }
+      .la-who { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 28px; font-size: 14px; margin: 0 0 6px; }
+      .la-notes { font-size: 10px; line-height: 1.5; margin: 0 0 8px; text-align: left; }
+      .la-table { width: 100%; border-collapse: collapse; table-layout: fixed; border: 2px solid #171717; font-size: 13px; }
+      .la-table th, .la-table td { border: 1px solid #262626; text-align: center; vertical-align: middle; padding: 2px 1px; line-height: 1.35; word-break: break-all; }
+      .la-table thead th { font-weight: 700; }
+      .la-table tfoot th, .la-table tfoot td { font-weight: 700; border-top: 2px solid #171717; }
+      .la-remark { font-size: 14px; margin: 10px 0 0; text-align: left; }
+
       /* ---- notes report （筆記）: private paper-style sheet.
          Its own 字體大小 setting sets the sheet's font-size in px
          (inline), and everything inside is in em, so the whole
@@ -769,6 +781,7 @@
         font-size: 0.85em; color: #555;
       }
       .pp-cardwrap--notes > div { min-width: 0; width: 100%; max-width: 760px; }
+      .pp-cardwrap--la > div { min-width: 760px; max-width: 760px; }
 
       /* ---- notes scope dialog （只簡要事蹟／只察覺反省筆記／兩者都） ---- */
       .scope-options { margin-top: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -782,6 +795,7 @@
       /* ---- print: only the selected report format prints ---- */
       .print-card { page: card-page; }
       .monthly-report { page: table-page; }
+      .la-report { page: la-page; }
       .notes-report { page: notes-page; }
       .print-only { display: none; }
       @media print {
@@ -790,16 +804,18 @@
         .screen-only { display: none !important; }
         .print-only { display: block !important; }
         html, body { height: auto !important; background: #fff !important; }
-        .print-card, .monthly-report { break-inside: avoid; }
+        .print-card, .monthly-report, .la-report { break-inside: avoid; }
         /* The notes sheet flows over as many A4 portrait pages as
            it needs; rows and day blocks stay whole. */
         .notes-report { break-inside: auto; }
         .pp-cardwrap, .table-scroll, .card-scroll { overflow: visible; padding: 0; }
         .pp-cardwrap--table > div { min-width: 0; width: 100%; }
+        .pp-cardwrap--la > div { min-width: 0; width: 100%; }
         .pp-cardwrap--notes > div { min-width: 0; width: 100%; max-width: none; }
         @page { size: A4 landscape; margin: 8mm; }
         @page card-page { size: A4 landscape; margin: 8mm; }
         @page table-page { size: A4 portrait; margin: 8mm; }
+        @page la-page { size: A4 portrait; margin: 8mm; }
         @page notes-page { size: A4 portrait; margin: 12mm; }
       }
     </style>
@@ -1031,7 +1047,7 @@
          and the seen version never saved — on a page that is
          about to reload into the new version.
          ================================================================ */
-      var APP_VERSION = "v35";
+      var APP_VERSION = "v36";
       var SEEN_VERSION_KEY = "xin-fendouka-html5-seen-version";
       var CHANGELOG = {
         "v30": {
@@ -1119,6 +1135,18 @@
           "en": [
             "New Appearance setting: follow system, light, or dark.",
             "Classics now include Zun Zan.",
+          ],
+        },
+        "v36": {
+          date: "2026-12-20",
+          "zh-Hant": [
+            "月報表新增洛掌版：洛杉磯掌院誦經典記錄表格式；登錄新增廿字禮拜法（次）。",
+          ],
+          "zh-Hans": [
+            "月报表新增洛掌版：洛杉矶掌院诵经典记录表格式；登录新增廿字礼拜法（次）。",
+          ],
+          "en": [
+            "New LA Temple report format; daily entry gains 20-Word Worship count.",
           ],
         },
       };
@@ -1230,7 +1258,7 @@
           legendDayTotal: " · 金字：當日誥數合計",
           notFilled: "尚未填寫", onlyCounts: "（僅誥數／備註）",
           reportAria: "月報表", yearLabel: "年份", monthLabel: "月份", reportYear: "報表年份", reportMonth: "報表月份",
-          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奮鬥卡", formatTable: "月報表", formatNotes: "筆記",
+          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奮鬥卡", formatTable: "月報表", formatLa: "洛掌版", formatNotes: "筆記",
           btnExportText: "匯出文字檔",
           notesPrivacy: "筆記是私人的，預設只給自己看，不會自動併進奮鬥卡／月報表的 PDF，留在你的裝置裡。要不要分享、分享哪一部分，由你決定。本 App 不會做 AI 摘要，也不會把筆記送到任何地方；匯出文字檔後，要不要上傳給你選的 AI 做摘要，由你決定。",
           notesFontTitle: "筆記字體大小", notesGroupTitle: "反省筆記排列",
@@ -1255,9 +1283,11 @@
           tallyItems: "各項目落實天數",
           reportNote: "下方為擬真實體卡預覽。按上方「列印」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（橫式 A4）；按「分享」可直接分享這個月的奮鬥卡 PDF。",
           reportNoteTable: "下方為月報表預覽。按上方「列印」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（直式 A4）；按「分享」可直接分享這個月的月報表 PDF。",
-          ppBack: "← 返回月報表", ppTitleSuffix: "奮鬥卡・列印版", ppTitleSuffixTable: "月報表・列印版",
+          reportNoteLa: "下方為洛掌版預覽。按上方「列印」會開啟列印版頁面，再從該頁分享 PDF 或以瀏覽器列印（直式 A4）；按「分享」可直接分享這個月的洛掌版 PDF。",
+          ppBack: "← 返回月報表", ppTitleSuffix: "奮鬥卡・列印版", ppTitleSuffixTable: "月報表・列印版", ppTitleSuffixLa: "洛掌版・列印版",
           ppDesc: "按分享圖示的「分享 PDF」會產生這個月的奮鬥卡 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張卡（在 App 內直接按列印可能不會有反應）。",
           ppDescTable: "按分享圖示的「分享 PDF」會產生這個月的月報表 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張表（在 App 內直接按列印可能不會有反應）。",
+          ppDescLa: "按分享圖示的「分享 PDF」會產生這個月的洛掌版 PDF 並開啟系統分享選單，可直接傳送給 LINE、Gmail 等 App（在 App 內開啟時若無法直接分享，「分享 PDF」會改為下載 PDF 檔案，請再到「下載」資料夾分享）。也可以留在這一頁，按「以瀏覽器列印本頁」直接列印——印出來的只會是下面這張表（在 App 內直接按列印可能不會有反應）。",
           ppShare: "分享 PDF", ppBusy: "產生 PDF 中…", ppPrint: "以瀏覽器列印本頁",
           ppReadyShare: "PDF 已備好，點此分享",
           ppNoteA: "這個環境無法直接開啟系統分享選單，已改為下載 PDF 檔案「", ppNoteB: "」。請到「下載」資料夾（或檔案 App）對該檔案按「分享」，就能開啟系統分享選單傳送。",
@@ -1297,7 +1327,7 @@
           panelAriaSuffix: "日記錄登錄", close: "關閉",
           itemsLegend: "奮鬥項目", itemsSub: "點選今日落實的項次",
           itemAria: "第", noteLabel: "簡要事蹟／備註（12 項以外的善行或心得）", noteAria: "簡要事蹟備註",
-          hbLegend: "皇寶誥", huangLabel: "皇誥數（聲）", baoLabel: "寶誥數（本）",
+          hbLegend: "皇寶誥", huangLabel: "皇誥數（聲）", worshipLabel: "廿字禮拜法（次）", baoLabel: "寶誥數（本）",
           hbSub: "填入皇誥或寶誥數會自動勾選第 2 項「持誦兩誥救劫」（可再手動取消）。",
           notEntered: "未填", addWord: "加", clear: "清空", clearSuffix: "清空",
           classicsLegend: "經典（本）",
@@ -1340,7 +1370,7 @@
           legendDayTotal: " · 金字：当日诰数合计",
           notFilled: "尚未填写", onlyCounts: "（仅诰数／备注）",
           reportAria: "月报表", yearLabel: "年份", monthLabel: "月份", reportYear: "报表年份", reportMonth: "报表月份",
-          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奋斗卡", formatTable: "月报表", formatNotes: "笔记",
+          monthOpt: "月", btnPrint: "列印", btnShare: "分享", formatCard: "奋斗卡", formatTable: "月报表", formatLa: "洛掌版", formatNotes: "笔记",
           btnExportText: "汇出文字档",
           notesPrivacy: "笔记是私人的，预设只给自己看，不会自动并进奋斗卡／月报表的 PDF，留在你的装置里。要不要分享、分享哪一部分，由你决定。本 App 不会做 AI 摘要，也不会把笔记送到任何地方；汇出文字档后，要不要上传给你选的 AI 做摘要，由你决定。",
           notesFontTitle: "笔记字体大小", notesGroupTitle: "反省笔记排列",
@@ -1365,9 +1395,11 @@
           tallyItems: "各项目落实天数",
           reportNote: "下方为拟真实体卡预览。按上方「列印」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（横式 A4）；按「分享」可直接分享这个月的奋斗卡 PDF。",
           reportNoteTable: "下方为月报表预览。按上方「列印」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（直式 A4）；按「分享」可直接分享这个月的月报表 PDF。",
-          ppBack: "← 返回月报表", ppTitleSuffix: "奋斗卡・列印版", ppTitleSuffixTable: "月报表・列印版",
+          reportNoteLa: "下方为洛掌版预览。按上方「列印」会开启列印版页面，再从该页分享 PDF 或以浏览器列印（直式 A4）；按「分享」可直接分享这个月的洛掌版 PDF。",
+          ppBack: "← 返回月报表", ppTitleSuffix: "奋斗卡・列印版", ppTitleSuffixTable: "月报表・列印版", ppTitleSuffixLa: "洛掌版・列印版",
           ppDesc: "按分享图示的「分享 PDF」会产生这个月的奋斗卡 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张卡（在 App 内直接按列印可能不会有反应）。",
           ppDescTable: "按分享图示的「分享 PDF」会产生这个月的月报表 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张表（在 App 内直接按列印可能不会有反应）。",
+          ppDescLa: "按分享图示的「分享 PDF」会产生这个月的洛掌版 PDF 并开启系统分享选单，可直接传送给 LINE、Gmail 等 App（在 App 内开启时若无法直接分享，「分享 PDF」会改为下载 PDF 档案，请再到「下载」资料夹分享）。也可以留在这一页，按「以浏览器列印本页」直接列印——印出来的只会是下面这张表（在 App 内直接按列印可能不会有反应）。",
           ppShare: "分享 PDF", ppBusy: "产生 PDF 中…", ppPrint: "以浏览器列印本页",
           ppReadyShare: "PDF 已备好，点此分享",
           ppNoteA: "这个环境无法直接开启系统分享选单，已改为下载 PDF 档案「", ppNoteB: "」。请到「下载」资料夹（或档案 App）对该档案按「分享」，就能开启系统分享选单传送。",
@@ -1407,7 +1439,7 @@
           panelAriaSuffix: "日记录登录", close: "关闭",
           itemsLegend: "奋斗项目", itemsSub: "点选今日落实的项次",
           itemAria: "第", noteLabel: "简要事迹／备注（12 项以外的善行或心得）", noteAria: "简要事迹备注",
-          hbLegend: "皇宝诰", huangLabel: "皇诰数（声）", baoLabel: "宝诰数（本）",
+          hbLegend: "皇宝诰", huangLabel: "皇诰数（声）", worshipLabel: "廿字礼拜法（次）", baoLabel: "宝诰数（本）",
           hbSub: "填入皇诰或宝诰数会自动勾选第 2 项「持诵两诰救劫」（可再手动取消）。",
           notEntered: "未填", addWord: "加", clear: "清空", clearSuffix: "清空",
           classicsLegend: "经典（本）",
@@ -1450,7 +1482,7 @@
           legendDayTotal: " · Gold number: day's chanting total",
           notFilled: "Not logged yet", onlyCounts: "(chanting counts / note only)",
           reportAria: "Monthly Report", yearLabel: "Year", monthLabel: "Month", reportYear: "Report year", reportMonth: "Report month",
-          monthOpt: "", btnPrint: "Print", btnShare: "Share", formatCard: "奮鬥卡", formatTable: "月報表", formatNotes: "Notes",
+          monthOpt: "", btnPrint: "Print", btnShare: "Share", formatCard: "奮鬥卡", formatTable: "月報表", formatLa: "洛掌版", formatNotes: "Notes",
           btnExportText: "Export Text File",
           notesPrivacy: "Notes are private: by default they are for your eyes only, are never added to the 奮鬥卡 / 月報表 PDF automatically, and stay on your device. Whether to share, and which part, is up to you. This app does no AI summary and never sends your notes anywhere; after exporting the text file, whether to upload it to an AI of your choosing for a summary is your decision.",
           notesFontTitle: "Notes Text Size", notesGroupTitle: "Reflection Order",
@@ -1475,9 +1507,11 @@
           tallyItems: "Days completed per Striving Item",
           reportNote: "Below is a preview of the paper card. Use “Print” above to open the print page, then share a PDF or print from your browser (A4 landscape); use “Share” to share this month’s card PDF directly.",
           reportNoteTable: "Below is a preview of the 月報表. Use “Print” above to open the print page, then share a PDF or print from your browser (A4 portrait); use “Share” to share this month’s 月報表 PDF directly.",
-          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Mobile Striving Card · Print version", ppTitleSuffixTable: "月報表 · Print version",
+          reportNoteLa: "Below is a preview of the 洛掌版. Use “Print” above to open the print page, then share a PDF or print from your browser (A4 portrait); use “Share” to share this month’s 洛掌版 PDF directly.",
+          ppBack: "← Back to Monthly Report", ppTitleSuffix: "Mobile Striving Card · Print version", ppTitleSuffixTable: "月報表 · Print version", ppTitleSuffixLa: "洛掌版 · Print version",
           ppDesc: "“Share PDF” creates this month's Mobile Striving Card as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the card below will print. (Printing directly inside an app may not respond.)",
           ppDescTable: "“Share PDF” creates this month’s 月報表 as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the table below will print. (Printing directly inside an app may not respond.)",
+          ppDescLa: "“Share PDF” creates this month’s 洛掌版 as a PDF and opens the system share menu, so you can send it to apps such as LINE or Gmail. (If direct sharing is not available inside an app, “Share PDF” downloads the PDF file instead — share it from your Downloads folder.) You can also stay on this page and use “Print this page in the browser” — only the table below will print. (Printing directly inside an app may not respond.)",
           ppShare: "Share PDF", ppBusy: "Creating PDF…", ppPrint: "Print this page in the browser",
           ppReadyShare: "PDF ready — tap to share",
           ppNoteA: "The system share menu cannot be opened here, so the PDF file “", ppNoteB: "” was downloaded instead. Open it in your Downloads folder (or Files app) and tap “Share” to send it.",
@@ -1517,7 +1551,7 @@
           panelAriaSuffix: " log entry", close: "Close",
           itemsLegend: "Striving Items", itemsSub: "Tap the items you completed today",
           itemAria: "Item", noteLabel: "Brief Deeds / Notes (good deeds or reflections beyond the 12 items)", noteAria: "Brief deeds / notes",
-          hbLegend: "Chanting", huangLabel: "Imperial Gao (recitations)", baoLabel: "Precious Gao (volumes)",
+          hbLegend: "Chanting", huangLabel: "Imperial Gao (recitations)", worshipLabel: "20-Word Worship (times)", baoLabel: "Precious Gao (volumes)",
           hbSub: "Entering an Imperial Gao or Precious Gao count automatically checks item 2, “Chanting the Two Gao to Avert Calamity” (you can uncheck it manually).",
           notEntered: "Not entered", addWord: "add", clear: "Clear", clearSuffix: "clear",
           classicsLegend: "Classics (volumes)",
@@ -2062,6 +2096,10 @@
           date: String(e.date),
           items: items,
           huangCount: typeof e.huangCount === "number" && isFinite(e.huangCount) ? e.huangCount : null,
+          /* 廿字禮拜法（次）: entries saved before v36 (and old
+             backups) have no worshipCount — they load as blank. */
+          worshipCount: typeof e.worshipCount === "number" && isFinite(e.worshipCount) && e.worshipCount >= 0
+            ? Math.floor(e.worshipCount) : null,
           baoCount: typeof e.baoCount === "number" && isFinite(e.baoCount) ? e.baoCount : null,
           classics: normClassics(e.classics),
           sitting: normSitting(e.sitting),
@@ -2448,6 +2486,74 @@
       }
 
       /* ------------------------------------------------------------
+         洛掌版 report — 洛杉磯掌院-同奮個人誦經典記錄表, the
+         LA Temple paper form, built from the same stored daily
+         entries. Columns map by classic identity, not stored
+         order: 親和 = 天人親和真經 (CLASSICS 2), 尊贊 (6),
+         寶誥 = baoCount, 大同 (5), 平等 (4), 奮鬥 (1),
+         廿字真經 (0), 廿字禮拜法 = worshipCount, 北斗 =
+         北斗徵祥真經 (3). 靜坐次數 counts the day's sessions
+         with minutes > 0; 靜坐時間 sums their minutes. Zero or
+         unfilled shows blank; the 合計 row always shows numbers.
+         Always Chinese, in every interface language, like the
+         other reports.
+         ------------------------------------------------------------ */
+      function laReportHtml(y, m) {
+        var profile = state.profile;
+        var list = monthEntries(y, m);
+        function sitCount(e) {
+          return e.sitting.filter(function (v) { return v !== null && v > 0; }).length;
+        }
+        function sitMins(e) {
+          return e.sitting.reduce(function (sum, v) { return sum + (v || 0); }, 0);
+        }
+        var cols = [
+          { head: "親和", val: function (e) { return e.classics[2]; } },
+          { head: "尊贊", val: function (e) { return e.classics[6]; } },
+          { head: "寶誥", val: function (e) { return e.baoCount; } },
+          { head: "大同", val: function (e) { return e.classics[5]; } },
+          { head: "平等", val: function (e) { return e.classics[4]; } },
+          { head: "奮鬥", val: function (e) { return e.classics[1]; } },
+          { head: "廿字真經", val: function (e) { return e.classics[0]; } },
+          { head: "廿字禮拜法", val: function (e) { return e.worshipCount; } },
+          { head: "北斗", val: function (e) { return e.classics[3]; } },
+          { head: "靜坐次數", val: sitCount },
+          { head: "靜坐時間", val: sitMins },
+        ];
+        function cell(v) { return v === null || v === undefined || v === 0 ? "" : fmtNum(v); }
+        var totals = cols.map(function (c) {
+          return list.reduce(function (sum, e) { return sum + (c.val(e) || 0); }, 0);
+        });
+
+        var rows = "";
+        var count = daysInMonth(y, m);
+        for (var d = 1; d <= count; d++) {
+          var e = entryByDate(isoOf(y, m, d));
+          rows += "<tr><td>" + d + "</td>" +
+            cols.map(function (c) { return "<td>" + (e ? cell(c.val(e)) : "") + "</td>"; }).join("") +
+            "</tr>";
+        }
+
+        return '<div class="la-report">' +
+          '<p class="la-title">洛杉磯掌院-同奮個人誦經典記錄表</p>' +
+          '<p class="la-who"><span>' + y + " 年 " + m + ' 月</span>' +
+          "<span>道名：" + esc(profile.daoName) + "</span></p>" +
+          '<p class="la-notes">大同真經（早上5-7點）、平等真經（中午11-1點）(光殿、平等堂、天人親和室、行持廿字真言匾、天人親和卷軸，同奮唸完150萬皇誥可申請)。親和真經、尊贊（光殿、平等堂、大同堂、天人親和室、行持廿字真言匾、天人親和卷軸、廿字真言匾、師尊墨寶、家中淨室、旅途中前）。廿字、奮鬥真經（大同堂、天人親和室、行持廿字真言匾、天人親和卷軸、廿字真言匾、師尊墨寶、廿字真言小卡片、家中淨室或旅途中前）。北斗真經（光殿、平等堂、大同堂、天人親和室、行持廿字真言匾、天人親和卷軸、廿字真言匾、師尊墨寶、家中淨室或旅途中朝北方前）(限斗期，農曆初三、十六、廿七，詳閱誦經須知)。寶誥（光殿、平等堂、天人親和室、行持廿字匾、天人親和卷軸，同奮唸完150萬皇誥可申請）。</p>' +
+          '<table class="la-table"><colgroup>' +
+          '<col style="width:6%" /><col style="width:7.5%" /><col style="width:7.5%" /><col style="width:7.5%" />' +
+          '<col style="width:7.5%" /><col style="width:7.5%" /><col style="width:7.5%" /><col style="width:10%" />' +
+          '<col style="width:12%" /><col style="width:7.5%" /><col style="width:9.5%" /><col style="width:10%" />' +
+          "</colgroup><thead><tr><th>日期</th>" +
+          cols.map(function (c) { return "<th>" + c.head + "</th>"; }).join("") +
+          "</tr></thead><tbody>" + rows + "</tbody>" +
+          "<tfoot><tr><th>合計</th>" +
+          totals.map(function (v) { return "<td>" + fmtNum(v) + "</td>"; }).join("") +
+          "</tr></tfoot></table>" +
+          '<p class="la-remark">備註：</p>' +
+          "</div>";
+      }
+
+      /* ------------------------------------------------------------
          Notes report （筆記） — the third, private format. Built only
          from the displayed month's real entries: 簡要事蹟／備註
          (entry.note) by date, and 察覺反省筆記 grouped by reflection
@@ -2694,6 +2800,7 @@
 
       function reportFormatHtml(y, m) {
         if (ui.reportFormat === "table") return monthlyReportHtml(y, m);
+        if (ui.reportFormat === "la") return laReportHtml(y, m);
         if (ui.reportFormat === "notes") return notesReportHtml(y, m, "both");
         return printCardHtml(y, m);
       }
@@ -2812,6 +2919,7 @@
 
       function generateCardPdfBlob(y, m, format, scope) {
         var isTable = format === "table";
+        var isLa = format === "la";
         var isNotes = format === "notes";
         return new Promise(function (resolve, reject) {
           if (typeof html2canvas !== "function") { reject(new Error("html2canvas unavailable")); return; }
@@ -2821,11 +2929,12 @@
           // the 字體大小 setting (the card is fixed-px by design;
           // the notes sheet carries its own text-size setting).
           var holder = document.createElement("div");
-          holder.style.cssText = "position:absolute;left:-10000px;top:0;width:" + (isTable || isNotes ? 760 : 1084) + "px;background:#fff;";
+          holder.style.cssText = "position:absolute;left:-10000px;top:0;width:" + (isTable || isLa || isNotes ? 760 : 1084) + "px;background:#fff;";
           holder.innerHTML = isNotes ? notesReportHtml(y, m, scope || "both")
+            : isLa ? laReportHtml(y, m)
             : isTable ? monthlyReportHtml(y, m) : printCardHtml(y, m);
           document.body.appendChild(holder);
-          var sheet = holder.querySelector(isNotes ? ".notes-report" : isTable ? ".monthly-report" : ".print-card");
+          var sheet = holder.querySelector(isNotes ? ".notes-report" : isLa ? ".la-report" : isTable ? ".monthly-report" : ".print-card");
           /* For notes, note where rows/headings start (CSS px from
              the sheet top) before rasterizing, so page slices can
              break between rows instead of through text. */
@@ -2851,7 +2960,7 @@
                 done = true;
                 if (!blob) { reject(new Error("JPEG encode failed")); return; }
                 blob.arrayBuffer().then(function (buf) {
-                  resolve(buildPdfBlob(new Uint8Array(buf), canvas.width, canvas.height, isTable));
+                  resolve(buildPdfBlob(new Uint8Array(buf), canvas.width, canvas.height, isTable || isLa));
                 }, reject);
               }, "image/jpeg", 0.92);
               return;
@@ -2937,6 +3046,7 @@
       var pdfPrecacheTimer = null;
 
       function pdfFilename(y, m, format) {
+        if (format === "la") return "洛掌版-" + y + "年" + m + "月.pdf";
         return format === "notes"
           ? "筆記-" + y + "年" + m + "月.pdf"
           : (format === "table" ? "月報表-" : "奮鬥卡-") + y + "年" + pad(m) + "月.pdf";
@@ -2968,7 +3078,7 @@
             return pdfJob(y, m, "notes", scope);
           });
         }
-        return [pdfJob(y, m, ui.reportFormat === "table" ? "table" : "card", null)];
+        return [pdfJob(y, m, ui.reportFormat === "table" ? "table" : ui.reportFormat === "la" ? "la" : "card", null)];
       }
       function ensurePdf(job) {
         var hit = pdfCache[job.key];
@@ -3076,6 +3186,7 @@
       function sharePdfDocument(y, m, fromReady) {
         if (ui.pdfBusy) return;
         var format = ui.reportFormat === "table" ? "table"
+          : ui.reportFormat === "la" ? "la"
           : ui.reportFormat === "notes" ? "notes" : "card";
         /* Notes share only the scope the user just chose in the
            scope dialog (ui.notesPrintScope). Notes are private:
@@ -3117,6 +3228,7 @@
       function pdfReadyHtml() {
         if (!ui.pdfReadyKey || !pdfCache[ui.pdfReadyKey]) return "";
         var format = ui.reportFormat === "table" ? "table"
+          : ui.reportFormat === "la" ? "la"
           : ui.reportFormat === "notes" ? "notes" : "card";
         var scope = format === "notes" ? (ui.notesPrintScope || "both") : null;
         if (pdfCacheKey(ui.reportY, ui.reportM, format, scope) !== ui.pdfReadyKey) return "";
@@ -3132,7 +3244,7 @@
         calMode: "month",           // month | day
         viewY: 0, viewM: 0,
         reportY: 0, reportM: 0,
-        reportFormat: "card",       // card （奮鬥卡， default) | table （月報表） | notes （筆記）
+        reportFormat: "card",       // card （奮鬥卡， default) | table （月報表） | la （洛掌版） | notes （筆記）
         notesGroupMode: "prompt",   // prompt （依題目分組， default) | date （依日期）
         notesFont: loadNotesFont(), // index into NOTES_FONT_LEVELS, per device
         notesPrintScope: "both",    // scope chosen for print/share: both | deeds | reflection
@@ -3334,16 +3446,18 @@
           '<select id="report-month" aria-label="' + esc(t("reportMonth")) + '" data-change="report-month">' + months + "</select>" +
           '<button type="button" class="report-nav" data-act="report-shift" data-delta="1" aria-label="' + esc(t("nextMonth")) + '">→</button></div>';
 
-        /* Format switcher （奮鬥卡 default / 月報表 / 筆記） with the
-           one 列印 and one 分享 button; both follow the selected
-           format. 筆記 adds 匯出文字檔 beside them, and its
-           列印／分享／匯出 first open the scope dialog. */
+        /* Format switcher （奮鬥卡 default / 月報表 / 洛掌版 / 筆記）
+           with the one 列印 and one 分享 button; both follow the
+           selected format. 筆記 adds 匯出文字檔 beside them, and
+           its 列印／分享／匯出 first open the scope dialog. */
         var isTable = ui.reportFormat === "table";
+        var isLa = ui.reportFormat === "la";
         var isNotes = ui.reportFormat === "notes";
         h += '<div class="report-format-row">' +
           '<div class="seg" role="group">' +
           '<button type="button" data-act="report-format" data-format="card" aria-pressed="' + (ui.reportFormat === "card") + '">' + esc(t("formatCard")) + '</button>' +
           '<button type="button" data-act="report-format" data-format="table" aria-pressed="' + isTable + '">' + esc(t("formatTable")) + '</button>' +
+          '<button type="button" data-act="report-format" data-format="la" aria-pressed="' + isLa + '">' + esc(t("formatLa")) + '</button>' +
           '<button type="button" data-act="report-format" data-format="notes" aria-pressed="' + isNotes + '">' + esc(t("formatNotes")) + '</button></div>' +
           '<div class="report-actions">' +
           '<button type="button" class="btn-accent" data-act="print-preview">' + esc(t("btnPrint")) + '</button>' +
@@ -3381,6 +3495,9 @@
             "</div></div></div>";
           h += '<p class="report-note">' + esc(t("reportNoteNotes")) + '</p>';
           h += '<div class="notes-scroll">' + notesReportHtml(y, m, "both") + "</div>";
+        } else if (isLa) {
+          h += '<p class="report-note">' + esc(t("reportNoteLa")) + '</p>';
+          h += '<div class="table-scroll"><div>' + laReportHtml(y, m) + "</div></div>";
         } else if (!isTable) {
 
         h += '<div class="stat-grid">' + stats.map(function (s) {
@@ -3413,14 +3530,15 @@
       function printPreviewHtml() {
         var y = ui.reportY, m = ui.reportM;
         var isTable = ui.reportFormat === "table";
+        var isLa = ui.reportFormat === "la";
         var isNotes = ui.reportFormat === "notes";
-        var suffix = t(isNotes ? "ppTitleSuffixNotes" : isTable ? "ppTitleSuffixTable" : "ppTitleSuffix");
+        var suffix = t(isNotes ? "ppTitleSuffixNotes" : isLa ? "ppTitleSuffixLa" : isTable ? "ppTitleSuffixTable" : "ppTitleSuffix");
         var title = curLang === "en" ? fmtYM(y, m) + " " + suffix : y + "年" + m + "月" + suffix;
         var h = '<div class="screen-only" style="margin:0 auto;width:100%;max-width:64rem;padding:0 1rem 1.5rem">';
         h += '<div class="pp-tools">' +
           '<button type="button" class="btn-ghost" data-act="print-back" style="font-weight:600">' + esc(t("ppBack")) + '</button>' +
           '<p class="pp-title font-display">' + esc(title) + "</p></div>";
-        h += '<p class="pp-desc">' + esc(t(isNotes ? "ppDescNotes" : isTable ? "ppDescTable" : "ppDesc")) + '</p>';
+        h += '<p class="pp-desc">' + esc(t(isNotes ? "ppDescNotes" : isLa ? "ppDescLa" : isTable ? "ppDescTable" : "ppDesc")) + '</p>';
         h += '<div class="pp-actions">' +
           '<button type="button" class="btn-outline-accent btn-share" data-act="print-share-pdf" aria-label="' + esc(t("ppShare")) + '"' + (ui.pdfBusy ? " disabled" : "") + '>' + SHARE_ICON_SVG + '<span>' + (ui.pdfBusy ? esc(t("ppBusy")) : esc(t("ppShare"))) + "</span></button>" +
           '<button type="button" class="btn-outline-accent" data-act="print-window">' + esc(t("ppPrint")) + '</button></div>';
@@ -3435,7 +3553,7 @@
         /* The notes print page shows only the scope chosen in the
            scope dialog; card/table show their format as before. */
         var sheetHtml = isNotes ? notesReportHtml(y, m, ui.notesPrintScope || "both") : reportFormatHtml(y, m);
-        h += '<div class="pp-cardwrap' + (isNotes ? " pp-cardwrap--notes" : isTable ? " pp-cardwrap--table" : "") + '"><div>' + sheetHtml + "</div></div>";
+        h += '<div class="pp-cardwrap' + (isNotes ? " pp-cardwrap--notes" : isLa ? " pp-cardwrap--la" : isTable ? " pp-cardwrap--table" : "") + '"><div>' + sheetHtml + "</div></div>";
         return h;
       }
 
@@ -3690,10 +3808,10 @@
         renderPopup();
       }
 
-      function stepperHtml(id, label, value) {
+      function stepperHtml(id, label, value, steps) {
         var h = '<div><label for="' + id + '">' + esc(label) + '</label><div class="row">' +
           '<input id="' + id + '" aria-label="' + esc(label) + '" inputmode="numeric" value="' + esc(value) + '" placeholder="' + esc(t("notEntered")) + '" />';
-        [1000, 2000].forEach(function (s) {
+        (steps || [1000, 2000]).forEach(function (s) {
           h += '<button type="button" class="add-btn" data-act="step-add" data-target="' + id + '" data-step="' + s + '" aria-label="' + esc(label + " " + t("addWord") + " " + s) + '">+' + s + "</button>";
         });
         h += '<button type="button" class="clear-btn" data-act="step-clear" data-target="' + id + '" aria-label="' + esc(label + " " + t("clearSuffix")) + '">' + esc(t("clear")) + '</button>';
@@ -3793,9 +3911,13 @@
         h += '<div class="note-field"><label for="day-note">' + esc(t("noteLabel")) + '</label>' +
           '<textarea id="day-note" aria-label="' + esc(t("noteAria")) + '" rows="3">' + esc(ex ? ex.note : "") + "</textarea></div>";
 
-        /* 皇寶誥 */
+        /* 皇寶誥 — with 廿字禮拜法（次） directly below 皇誥數，
+           same stepper style but +100/+200. Filling it checks no
+           奮鬥項目 and feeds no total; it only fills the 洛掌版
+           column. */
         h += '<fieldset><legend>' + esc(t("hbLegend")) + '</legend><div class="stepper">' +
           stepperHtml("count-huang", t("huangLabel"), ex && ex.huangCount !== null ? String(ex.huangCount) : "") +
+          stepperHtml("count-worship", t("worshipLabel"), ex && ex.worshipCount !== null && ex.worshipCount !== undefined ? String(ex.worshipCount) : "", [100, 200]) +
           baoRowHtml() +
           '</div><p class="sub">' + esc(t("hbSub")) + '</p></fieldset>';
 
@@ -4045,6 +4167,10 @@
         var h = parseCountInput(el("count-huang").value);
         var b = panel.baoCount;
         if (h === -1) { panel.error = t("errCount"); return false; }
+        /* 廿字禮拜法 clamps at 0 instead of erroring, and never
+           auto-checks an item or joins 誥數總計. */
+        var w = parseCountInput(el("count-worship").value);
+        if (w === -1) w = 0;
         var sit = [];
         var sitBad = false;
         for (var i = 0; i < 4; i++) {
@@ -4073,7 +4199,7 @@
           panel.snapshotted = true;
         }
         var isEmpty =
-          items.length === 0 && h === null && b === null &&
+          items.length === 0 && h === null && w === null && b === null &&
           classics.every(function (n) { return n === 0; }) &&
           sit.every(function (n) { return n === null; }) &&
           Object.keys(answers).length === 0 &&
@@ -4084,7 +4210,7 @@
           if (idx >= 0) state.entries.splice(idx, 1);
         } else {
           entry = {
-            date: panel.date, items: items, huangCount: h, baoCount: b,
+            date: panel.date, items: items, huangCount: h, worshipCount: w, baoCount: b,
             classics: classics, sitting: sit, reflectionAnswers: answers,
             reflectionNote: reflectionNote, note: note,
           };
@@ -4656,7 +4782,7 @@
             break;
           case "report-format": {
             var fmt = elx.getAttribute("data-format");
-            ui.reportFormat = fmt === "table" || fmt === "notes" ? fmt : "card";
+            ui.reportFormat = fmt === "table" || fmt === "la" || fmt === "notes" ? fmt : "card";
             ui.pdfNote = "";
             ui.pdfError = false;
             render();
